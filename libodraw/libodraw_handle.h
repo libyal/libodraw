@@ -168,6 +168,13 @@ int libodraw_handle_open_file_io_handle(
      libcerror_error_t **error );
 
 LIBODRAW_EXTERN \
+int libodraw_handle_open_handle_io_handle(
+     libodraw_handle_t *handle,
+     libbfio_handle_t *file_io_handle,
+     int access_flags,
+     libcerror_error_t **error );
+
+LIBODRAW_EXTERN \
 int libodraw_handle_open_data_files(
      libodraw_handle_t *handle,
      libcerror_error_t **error );

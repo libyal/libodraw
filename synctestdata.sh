@@ -11,7 +11,7 @@ for TEST_FILE in ${TEST_FILES}
 do
 	URL="https://raw.githubusercontent.com/dfirlabs/cue-specimens/refs/heads/main/specimens/cdrdao/${TEST_FILE}"
 
-	curl -L -o "${TESTS_INPUT_DIRECTORY}/${TEST_SET}/${TEST_FILE}" ${URL}
+	curl -L -o "${TESTS_INPUT_DIRECTORY}/${TEST_SET}/${TEST_FILE}" "${URL}"
 done
 
 sed -i'~' 's?specimens/cdrdao/??' "${TESTS_INPUT_DIRECTORY}/${TEST_SET}/image.cue"

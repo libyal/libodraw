@@ -42,6 +42,27 @@ int libodraw_cue_parser_parse_buffer(
      size_t buffer_size,
      libcerror_error_t **error );
 
+extern \
+int libodraw_cue_parser_parse_number(
+     const char *token,
+     size_t token_size,
+     int *number,
+     libcerror_error_t **error );
+
+extern \
+int libodraw_cue_parser_parse_msf(
+     const char *token,
+     size_t token_size,
+     uint64_t *lba,
+     libcerror_error_t **error );
+
+extern \
+int libodraw_cue_parser_parse_track_type(
+     const char *token,
+     size_t token_size,
+     uint8_t *track_type,
+     libcerror_error_t **error );
+
 #if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
 /* Tests the libodraw_cue_parser_parse_buffer function
@@ -59,6 +80,928 @@ int odraw_test_cue_parser_parse_buffer(
 	          NULL,
 	          NULL,
 	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_cue_parser_parse_number function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_cue_parser_parse_number(
+      void )
+{
+	libcerror_error_t *error = NULL;
+	int number               = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_cue_parser_parse_number(
+	          "0",
+	          1,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number",
+	 number,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "9",
+	          1,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number",
+	 number,
+	 9 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "00",
+	          2,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number",
+	 number,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "42",
+	          2,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number",
+	 number,
+	 42 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "99",
+	          2,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number",
+	 number,
+	 99 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_cue_parser_parse_number(
+	          NULL,
+	          1,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "1",
+	          0,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "12",
+	          3,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "A",
+	          1,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "1A",
+	          2,
+	          &number,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_number(
+	          "1",
+	          1,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_cue_parser_parse_msf function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_cue_parser_parse_msf(
+      void )
+{
+	libcerror_error_t *error = NULL;
+	uint64_t lba             = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_cue_parser_parse_msf(
+	          "00:00:00",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "lba",
+	 lba,
+	 (uint64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00:00:02",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "lba",
+	 lba,
+	 (uint64_t) 2 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00:01:00",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "lba",
+	 lba,
+	 (uint64_t) 75 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "01:00:00",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "lba",
+	 lba,
+	 (uint64_t) 4500 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "02:04:02",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "lba",
+	 lba,
+	 ( (uint64_t) 2 * 60 * 75 ) + ( (uint64_t) 4 * 75 ) + (uint64_t) 2 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_cue_parser_parse_msf(
+	          NULL,
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "",
+	          0,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00:00:0",
+	          7,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00:00:000",
+	          9,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00-00-00",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "A0:00:00",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00:0O:00",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00:00:0A",
+	          8,
+	          &lba,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_msf(
+	          "00:00:00",
+	          8,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_cue_parser_parse_track_type function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_cue_parser_parse_track_type(
+      void )
+{
+	libcerror_error_t *error   = NULL;
+	uint8_t track_type         = 0;
+	int result                 = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_cue_parser_parse_track_type(
+	          "CDG",
+	          3,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_CDG );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "AUDIO",
+	          5,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_AUDIO );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "CDI/2336",
+	          8,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_CDI_2336 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "CDI/2352",
+	          8,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_CDI_2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE1_RAW",
+	          9,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE1_2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE2_RAW",
+	          9,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE2_2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE1/2048",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE1_2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE1/2352",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE1_2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE2/2048",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE2_2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE2/2324",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE2_2324 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE2/2336",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE2_2336 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE2/2352",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE2_2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test that unsupported track types result in
+	 * LIBODRAW_TRACK_TYPE_UNKNOWN
+	 */
+	result = libodraw_cue_parser_parse_track_type(
+	          "FOO",
+	          3,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_UNKNOWN );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "CDI/1234",
+	          8,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_UNKNOWN );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE3/2048",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_UNKNOWN );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "MODE1/9999",
+	          10,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_UNKNOWN );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_cue_parser_parse_track_type(
+	          NULL,
+	          3,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "CDG",
+	          0,
+	          &track_type,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_cue_parser_parse_track_type(
+	          "CDG",
+	          3,
+	          NULL,
 	          &error );
 
 	ODRAW_TEST_ASSERT_EQUAL_INT(
@@ -103,11 +1046,17 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
-	/* TODO: add tests for libodraw_cue_parser_parse_number */
+	ODRAW_TEST_RUN(
+	 "libodraw_cue_parser_parse_number",
+	 odraw_test_cue_parser_parse_number );
 
-	/* TODO: add tests for libodraw_cue_parser_parse_msf */
+	ODRAW_TEST_RUN(
+	 "libodraw_cue_parser_parse_msf",
+	 odraw_test_cue_parser_parse_msf );
 
-	/* TODO: add tests for libodraw_cue_parser_parse_track_type */
+	ODRAW_TEST_RUN(
+	 "libodraw_cue_parser_parse_track_type",
+	 odraw_test_cue_parser_parse_track_type );
 
 	ODRAW_TEST_RUN(
 	 "libodraw_cue_parser_parse_buffer",

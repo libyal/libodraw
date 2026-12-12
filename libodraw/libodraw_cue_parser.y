@@ -70,17 +70,17 @@
 
 %union
 {
-        /* The numeric value
-         */
-        uint32_t numeric_value;
+	/* The numeric value
+	 */
+	uint32_t numeric_value;
 
-        /* The string value
-         */
+	/* The string value
+	 */
 	struct cue_string_value
 	{
 		/* The string data
 		 */
-	        const char *data;
+		const char *data;
 
 		/* The string length
 		 */
@@ -1365,11 +1365,11 @@ int libodraw_cue_parser_parse_msf(
 	}
 	/* Note that the MSF are relative, so there is no need for the MSF offset correction
 	 */
-        safe_lba  = ( ( token[ 0 ] - '0' ) * 10 ) + ( token[ 1 ] - '0' ); \
-        safe_lba *= CD_SECS; \
-        safe_lba += ( ( token[ 3 ] - '0' ) * 10 ) + ( token[ 4 ] - '0' ); \
-        safe_lba *= CD_FRAMES; \
-        safe_lba += ( ( token[ 6 ] - '0' ) * 10 ) + ( token[ 7 ] - '0' );
+	safe_lba  = ( ( token[ 0 ] - '0' ) * 10 ) + ( token[ 1 ] - '0' );
+	safe_lba *= CD_SECS;
+	safe_lba += ( ( token[ 3 ] - '0' ) * 10 ) + ( token[ 4 ] - '0' );
+	safe_lba *= CD_FRAMES;
+	safe_lba += ( ( token[ 6 ] - '0' ) * 10 ) + ( token[ 7 ] - '0' );
 
 	*lba = safe_lba;
 
@@ -1456,14 +1456,14 @@ int libodraw_cue_parser_parse_track_type(
 				     "2336",
 				     4 ) == 0 )
 				{
-					 *track_type = LIBODRAW_TRACK_TYPE_CDI_2336;
+					*track_type = LIBODRAW_TRACK_TYPE_CDI_2336;
 				}
 				else if( narrow_string_compare(
 					  &( token[ 4 ] ),
 					  "2352",
 					  4 ) == 0 )
 				{
-					 *track_type = LIBODRAW_TRACK_TYPE_CDI_2352;
+					*track_type = LIBODRAW_TRACK_TYPE_CDI_2352;
 				}
 			}
 		}
@@ -1501,14 +1501,14 @@ int libodraw_cue_parser_parse_track_type(
 					     "2048",
 					     4 ) == 0 )
 					{
-						 *track_type = LIBODRAW_TRACK_TYPE_MODE1_2048;
+						*track_type = LIBODRAW_TRACK_TYPE_MODE1_2048;
 					}
 					else if( narrow_string_compare(
 						  &( token[ 6 ] ),
 						  "2352",
 						  4 ) == 0 )
 					{
-						 *track_type = LIBODRAW_TRACK_TYPE_MODE1_2352;
+						*track_type = LIBODRAW_TRACK_TYPE_MODE1_2352;
 					}
 				}
 				else if( token[ 4 ] == '2' )
@@ -1518,28 +1518,28 @@ int libodraw_cue_parser_parse_track_type(
 					     "2048",
 					     4 ) == 0 )
 					{
-						 *track_type = LIBODRAW_TRACK_TYPE_MODE2_2048;
+						*track_type = LIBODRAW_TRACK_TYPE_MODE2_2048;
 					}
 					else if( narrow_string_compare(
 						  &( token[ 6 ] ),
 						  "2324",
 						  4 ) == 0 )
 					{
-						 *track_type = LIBODRAW_TRACK_TYPE_MODE2_2324;
+						*track_type = LIBODRAW_TRACK_TYPE_MODE2_2324;
 					}
 					else if( narrow_string_compare(
 						  &( token[ 6 ] ),
 						  "2336",
 						  4 ) == 0 )
 					{
-						 *track_type = LIBODRAW_TRACK_TYPE_MODE2_2336;
+						*track_type = LIBODRAW_TRACK_TYPE_MODE2_2336;
 					}
 					else if( narrow_string_compare(
 						  &( token[ 6 ] ),
 						  "2352",
 						  4 ) == 0 )
 					{
-						 *track_type = LIBODRAW_TRACK_TYPE_MODE2_2352;
+						*track_type = LIBODRAW_TRACK_TYPE_MODE2_2352;
 					}
 				}
 			}
@@ -1558,7 +1558,7 @@ int libodraw_cue_parser_parse_buffer(
      libcerror_error_t **error )
 {
 	libodraw_cue_parser_state_t parser_state;
-	
+
 	static char *function        = "libodraw_cue_parser_parse_buffer";
 	YY_BUFFER_STATE buffer_state = NULL;
 	size_t buffer_offset         = 0;

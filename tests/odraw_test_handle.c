@@ -667,6 +667,1168 @@ on_error:
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
+/* Tests the libodraw_handle_open_data_files function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_data_files(
+      const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+
+	libcerror_error_t *error        = NULL;
+	libodraw_handle_t *handle       = NULL;
+	libodraw_handle_t *fresh_handle = NULL;
+	int number_of_data_files        = 0;
+	int result                      = 0;
+
+	/* Initialize test
+	 */
+	result = odraw_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open(
+	          handle,
+	          narrow_source,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libodraw_handle_open_data_files(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_get_number_of_data_files(
+	          handle,
+	          &number_of_data_files,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number_of_data_files",
+	 number_of_data_files,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_data_files(
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Opening the data files a second time fails because
+	 * the data file IO pool entries are already set
+	 */
+	result = libodraw_handle_open_data_files(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_initialize(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_files(
+	          fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_free(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = odraw_test_handle_close_source(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( fresh_handle != NULL )
+	{
+		libodraw_handle_free(
+		 &fresh_handle,
+		 NULL );
+	}
+	if( handle != NULL )
+	{
+		odraw_test_handle_close_source(
+		 &handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
+
+/* Tests the libodraw_handle_open_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_file_io_handle(
+      const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+
+	libcerror_error_t *error         = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	libodraw_handle_t *handle        = NULL;
+	int number_of_tracks             = 0;
+	int result                       = 0;
+
+	/* Initialize test
+	 */
+	result = odraw_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_file_io_handle(
+	          NULL,
+	          NULL,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_file_set_name(
+	          file_io_handle,
+	          narrow_source,
+	          narrow_string_length( narrow_source ) + 1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          NULL,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          file_io_handle,
+	          LIBODRAW_OPEN_WRITE,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          file_io_handle,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Verify that the TOC file was read and parsed
+	 */
+	result = libodraw_handle_get_number_of_tracks(
+	          handle,
+	          &number_of_tracks,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number_of_tracks",
+	 number_of_tracks,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Opening the handle a second time fails because the
+	 * TOC file IO handle is already set
+	 */
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          file_io_handle,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libodraw_handle_close(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_free(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( handle != NULL )
+	{
+		libodraw_handle_free(
+		 &handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_open_handle_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_handle_io_handle(
+      const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+
+	libcerror_error_t *error         = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	libodraw_handle_t *handle        = NULL;
+	int number_of_tracks             = 0;
+	int result                       = 0;
+
+	/* Initialize test
+	 */
+	result = odraw_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_handle_io_handle(
+	          NULL,
+	          NULL,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_file_set_name(
+	          file_io_handle,
+	          narrow_source,
+	          narrow_string_length( narrow_source ) + 1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_handle_io_handle(
+	          handle,
+	          NULL,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_handle_io_handle(
+	          handle,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_handle_io_handle(
+	          handle,
+	          file_io_handle,
+	          LIBODRAW_OPEN_WRITE,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = libodraw_handle_open_handle_io_handle(
+	          handle,
+	          file_io_handle,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Verify that the TOC file was read and parsed
+	 */
+	result = libodraw_handle_get_number_of_tracks(
+	          handle,
+	          &number_of_tracks,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number_of_tracks",
+	 number_of_tracks,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Opening the handle a second time fails because the
+	 * TOC file IO handle is already set
+	 */
+	result = libodraw_handle_open_handle_io_handle(
+	          handle,
+	          file_io_handle,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libodraw_handle_close(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_free(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( handle != NULL )
+	{
+		libodraw_handle_free(
+		 &handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_open_data_files_file_io_pool function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_data_files_file_io_pool(
+      const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+
+	libcerror_error_t *error         = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	libbfio_pool_t *file_io_pool     = NULL;
+	libodraw_handle_t *handle        = NULL;
+	libodraw_handle_t *fresh_handle  = NULL;
+	int number_of_tracks             = 0;
+	int result                       = 0;
+
+	/* Initialize test
+	 */
+	result = odraw_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open(
+	          handle,
+	          narrow_source,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_data_files_file_io_pool(
+	          NULL,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_initialize(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_files_file_io_pool(
+	          fresh_handle,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_free(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_files_file_io_pool(
+	          handle,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = libbfio_pool_initialize(
+	          &file_io_pool,
+	          1,
+	          1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_pool",
+	 file_io_pool );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_file_set_name(
+	          file_io_handle,
+	          narrow_source,
+	          narrow_string_length( narrow_source ) + 1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_open(
+	          file_io_handle,
+	          LIBBFIO_ACCESS_FLAG_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_pool_set_handle(
+	          file_io_pool,
+	          0,
+	          file_io_handle,
+	          LIBBFIO_ACCESS_FLAG_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_files_file_io_pool(
+	          handle,
+	          file_io_pool,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Verify that the TOC file was read and parsed
+	 */
+	result = libodraw_handle_get_number_of_tracks(
+	          handle,
+	          &number_of_tracks,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number_of_tracks",
+	 number_of_tracks,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Opening the data files a second time fails because the
+	 * data file IO pool is already set
+	 */
+	result = libodraw_handle_open_data_files_file_io_pool(
+	          handle,
+	          file_io_pool,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = odraw_test_handle_close_source(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_pool_close_all(
+	          file_io_pool,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_pool_free(
+	          &file_io_pool,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "file_io_pool",
+	 file_io_pool );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( handle != NULL )
+	{
+		odraw_test_handle_close_source(
+		 &handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
+
 /* Tests the libodraw_handle_close function
  * Returns 1 if successful or 0 if not
  */
@@ -987,6 +2149,194 @@ int odraw_test_handle_read_buffer(
 	              handle,
 	              buffer,
 	              (size_t) SSIZE_MAX + 1,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_read_buffer_at_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_read_buffer_at_offset(
+      libodraw_handle_t *handle )
+{
+	uint8_t buffer[ 128 ];
+
+	libcerror_error_t *error = NULL;
+	off64_t offset           = 0;
+	size64_t size            = 0;
+	ssize_t read_count       = 0;
+
+	/* Test regular cases
+	 */
+	read_count = libodraw_handle_read_buffer_at_offset(
+	              handle,
+	              buffer,
+	              16,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 16 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          0,
+	          SEEK_END,
+	          &error );
+
+	ODRAW_TEST_ASSERT_NOT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	size = (size64_t) offset;
+
+	read_count = libodraw_handle_read_buffer_at_offset(
+	              handle,
+	              buffer,
+	              16,
+	              (off64_t) ( size - 16 ),
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 16 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Reading at the end of the media returns 0
+	 */
+	read_count = libodraw_handle_read_buffer_at_offset(
+	              handle,
+	              buffer,
+	              16,
+	              (off64_t) size,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Reset offset to 0
+	 */
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	read_count = libodraw_handle_read_buffer_at_offset(
+	              NULL,
+	              buffer,
+	              16,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_at_offset(
+	              handle,
+	              NULL,
+	              16,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_at_offset(
+	              handle,
+	              buffer,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_at_offset(
+	              handle,
+	              buffer,
+	              16,
+	              -1,
 	              &error );
 
 	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
@@ -1427,6 +2777,2253 @@ on_error:
 
 #endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
+#if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
+
+/* Tests the libodraw_handle_open_read function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_read(
+      libodraw_handle_t *handle )
+{
+	libcerror_error_t *error                    = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	int number_of_tracks                        = 0;
+	int result                                  = 0;
+
+	/* Test regular cases
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	result = libodraw_handle_open_read(
+	          internal_handle,
+	          internal_handle->toc_file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Verify that the TOC file was read and parsed
+	 */
+	result = libodraw_handle_get_number_of_tracks(
+	          handle,
+	          &number_of_tracks,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "number_of_tracks",
+	 number_of_tracks,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_read(
+	          NULL,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_open_data_file function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_data_file(
+      const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+
+	libcerror_error_t *error                   = NULL;
+	libodraw_handle_t *handle                   = NULL;
+	libodraw_handle_t *fresh_handle             = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	int result                                   = 0;
+
+	/* Initialize test
+	 */
+	result = odraw_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open(
+	          handle,
+	          narrow_source,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	/* Test regular cases
+	 */
+	result = libodraw_handle_open_data_file(
+	          internal_handle,
+	          0,
+	          narrow_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_data_file(
+	          NULL,
+	          0,
+	          narrow_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_data_file(
+	          internal_handle,
+	          1,
+	          narrow_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_data_file(
+	          internal_handle,
+	          0,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_initialize(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_file(
+	          (libodraw_internal_handle_t *) fresh_handle,
+	          0,
+	          narrow_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_free(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = odraw_test_handle_close_source(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( fresh_handle != NULL )
+	{
+		libodraw_handle_free(
+		 &fresh_handle,
+		 NULL );
+	}
+	if( handle != NULL )
+	{
+		odraw_test_handle_close_source(
+		 &handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+/* Tests the libodraw_handle_open_data_file_wide function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_data_file_wide(
+      const system_character_t *source )
+{
+	wchar_t wide_source[ 256 ];
+
+	libcerror_error_t *error                   = NULL;
+	libodraw_handle_t *handle                   = NULL;
+	libodraw_handle_t *fresh_handle             = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	int result                                   = 0;
+
+	/* Initialize test
+	 */
+	result = odraw_test_get_wide_source(
+	          source,
+	          wide_source,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_wide(
+	          handle,
+	          wide_source,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	/* Test regular cases
+	 */
+	result = libodraw_handle_open_data_file_wide(
+	          internal_handle,
+	          0,
+	          wide_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_data_file_wide(
+	          NULL,
+	          0,
+	          wide_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_data_file_wide(
+	          internal_handle,
+	          1,
+	          wide_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_data_file_wide(
+	          internal_handle,
+	          0,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_initialize(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_file_wide(
+	          (libodraw_internal_handle_t *) fresh_handle,
+	          0,
+	          wide_source,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_free(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = odraw_test_handle_close_source(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( fresh_handle != NULL )
+	{
+		libodraw_handle_free(
+		 &fresh_handle,
+		 NULL );
+	}
+	if( handle != NULL )
+	{
+		odraw_test_handle_close_source(
+		 &handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+/* Tests the libodraw_handle_open_data_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_open_data_file_io_handle(
+      const system_character_t *source )
+{
+	char narrow_source[ 256 ];
+
+	libcerror_error_t *error                   = NULL;
+	libbfio_handle_t *file_io_handle            = NULL;
+	libodraw_handle_t *handle                   = NULL;
+	libodraw_handle_t *fresh_handle             = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	int result                                   = 0;
+
+	/* Initialize test
+	 */
+	result = odraw_test_get_narrow_source(
+	          source,
+	          narrow_source,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open(
+	          handle,
+	          narrow_source,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	/* Test regular cases
+	 */
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_file_set_name(
+	          file_io_handle,
+	          narrow_source,
+	          narrow_string_length( narrow_source ) + 1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_file_io_handle(
+	          internal_handle,
+	          0,
+	          file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_open_data_file_io_handle(
+	          NULL,
+	          0,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_data_file_io_handle(
+	          internal_handle,
+	          0,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_initialize(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_open_data_file_io_handle(
+	          (libodraw_internal_handle_t *) fresh_handle,
+	          0,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_free(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = odraw_test_handle_close_source(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "handle",
+	 handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( fresh_handle != NULL )
+	{
+		libodraw_handle_free(
+		 &fresh_handle,
+		 NULL );
+	}
+	if( handle != NULL )
+	{
+		odraw_test_handle_close_source(
+		 &handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_read_buffer_from_track function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_read_buffer_from_track(
+      libodraw_handle_t *handle )
+{
+	uint8_t buffer[ 128 ];
+
+	libcerror_error_t *error                    = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	off64_t offset                              = 0;
+	size64_t size                               = 0;
+	uint32_t bytes_per_sector                   = 0;
+	ssize_t read_count                          = 0;
+	int result                                  = 0;
+
+	/* Test regular cases
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	read_count = libodraw_handle_read_buffer_from_track(
+	              internal_handle,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 16 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Read from a sector within the track at a non-zero offset
+	 */
+	result = libodraw_handle_get_bytes_per_sector(
+	          handle,
+	          &bytes_per_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          (off64_t) ( bytes_per_sector * 100 ),
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) ( bytes_per_sector * 100 ) );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_count = libodraw_handle_read_buffer_from_track(
+	              internal_handle,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 16 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Reset offset to 0
+	 */
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	read_count = libodraw_handle_read_buffer_from_track(
+	              NULL,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Reading beyond the last track fails
+	 */
+	size = 0;
+
+	result = libodraw_handle_get_media_size(
+	          handle,
+	          &size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          (off64_t) size,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) size );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_count = libodraw_handle_read_buffer_from_track(
+	              internal_handle,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Reset offset to 0
+	 */
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_read_buffer_from_run_out function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_read_buffer_from_run_out(
+      libodraw_handle_t *handle )
+{
+	uint8_t buffer[ 128 ];
+
+	libcerror_error_t *error                    = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	ssize_t read_count                          = 0;
+
+	/* The test handle does not contain run-outs
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	read_count = libodraw_handle_read_buffer_from_run_out(
+	              internal_handle,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases
+	 */
+	read_count = libodraw_handle_read_buffer_from_run_out(
+	              NULL,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_read_buffer_from_lead_out function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_read_buffer_from_lead_out(
+      libodraw_handle_t *handle )
+{
+	uint8_t buffer[ 128 ];
+
+	libcerror_error_t *error                    = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	ssize_t read_count                          = 0;
+
+	/* The test handle does not contain lead-outs
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	read_count = libodraw_handle_read_buffer_from_lead_out(
+	              internal_handle,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases
+	 */
+	read_count = libodraw_handle_read_buffer_from_lead_out(
+	              NULL,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_read_buffer_from_unspecified_sector function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_read_buffer_from_unspecified_sector(
+      libodraw_handle_t *handle )
+{
+	uint8_t buffer[ 128 ];
+
+	libcerror_error_t *error                    = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	ssize_t read_count                          = 0;
+
+	/* The test handle does not contain an unspecified range
+	 * before the first track
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	read_count = libodraw_handle_read_buffer_from_unspecified_sector(
+	              internal_handle,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases
+	 */
+	read_count = libodraw_handle_read_buffer_from_unspecified_sector(
+	              NULL,
+	              buffer,
+	              16,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_get_track_at_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_get_track_at_offset(
+      libodraw_handle_t *handle )
+{
+	libcerror_error_t *error                    = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	libodraw_track_value_t *track_value         = NULL;
+	off64_t track_offset                        = 0;
+	size64_t size                               = 0;
+	int track_index                             = 0;
+	int result                                  = 0;
+
+	/* Test regular cases
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          0,
+	          &track_index,
+	          &track_value,
+	          &track_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "track_index",
+	 track_index,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "track_value",
+	 track_value );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "track_offset",
+	 track_offset,
+	 (int64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* An offset beyond the last track does not match a track
+	 */
+	size = 0;
+
+	result = libodraw_handle_get_media_size(
+	          handle,
+	          &size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          (off64_t) size,
+	          &track_index,
+	          &track_value,
+	          &track_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "track_index",
+	 track_index,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "track_value",
+	 track_value );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "track_offset",
+	 track_offset,
+	 (int64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_get_track_at_offset(
+	          NULL,
+	          0,
+	          &track_index,
+	          &track_value,
+	          &track_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          0,
+	          NULL,
+	          &track_value,
+	          &track_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          0,
+	          &track_index,
+	          NULL,
+	          &track_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          0,
+	          &track_index,
+	          &track_value,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_get_run_out_at_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_get_run_out_at_offset(
+      libodraw_handle_t *handle )
+{
+	libcerror_error_t *error                      = NULL;
+	libodraw_internal_handle_t *internal_handle   = NULL;
+	libodraw_sector_range_t *run_out_sector_range = NULL;
+	off64_t run_out_offset                        = 0;
+	int run_out_index                             = 0;
+	int result                                    = 0;
+
+	/* The test handle does not contain run-outs
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          0,
+	          &run_out_index,
+	          &run_out_sector_range,
+	          &run_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "run_out_index",
+	 run_out_index,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "run_out_sector_range",
+	 run_out_sector_range );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "run_out_offset",
+	 run_out_offset,
+	 (int64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_get_run_out_at_offset(
+	          NULL,
+	          0,
+	          &run_out_index,
+	          &run_out_sector_range,
+	          &run_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          0,
+	          NULL,
+	          &run_out_sector_range,
+	          &run_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          0,
+	          &run_out_index,
+	          NULL,
+	          &run_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          0,
+	          &run_out_index,
+	          &run_out_sector_range,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_get_lead_out_at_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_get_lead_out_at_offset(
+      libodraw_handle_t *handle )
+{
+	libcerror_error_t *error                       = NULL;
+	libodraw_internal_handle_t *internal_handle    = NULL;
+	libodraw_sector_range_t *lead_out_sector_range = NULL;
+	off64_t lead_out_offset                        = 0;
+	int lead_out_index                             = 0;
+	int result                                     = 0;
+
+	/* The test handle does not contain lead-outs
+	 */
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          0,
+	          &lead_out_index,
+	          &lead_out_sector_range,
+	          &lead_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "lead_out_index",
+	 lead_out_index,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "lead_out_sector_range",
+	 lead_out_sector_range );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "lead_out_offset",
+	 lead_out_offset,
+	 (int64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_get_lead_out_at_offset(
+	          NULL,
+	          0,
+	          &lead_out_index,
+	          &lead_out_sector_range,
+	          &lead_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          0,
+	          NULL,
+	          &lead_out_sector_range,
+	          &lead_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          0,
+	          &lead_out_index,
+	          NULL,
+	          &lead_out_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          0,
+	          &lead_out_index,
+	          &lead_out_sector_range,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_handle_set_media_values function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_set_media_values(
+      libodraw_handle_t *handle )
+{
+	libcerror_error_t *error        = NULL;
+	libodraw_handle_t *fresh_handle = NULL;
+	int result                      = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_handle_set_media_values(
+	          (libodraw_internal_handle_t *) handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_handle_set_media_values(
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_initialize(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_handle_set_media_values(
+	          (libodraw_internal_handle_t *) fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_free(
+	          &fresh_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "fresh_handle",
+	 fresh_handle );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( fresh_handle != NULL )
+	{
+		libodraw_handle_free(
+		 &fresh_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_internal_handle_get_basename function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_internal_handle_get_basename(
+      libodraw_handle_t *handle )
+{
+	char basename[ 256 ];
+
+	libcerror_error_t *error = NULL;
+	int basename_is_set       = 0;
+	int result                = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_internal_handle_get_basename(
+	          (libodraw_internal_handle_t *) handle,
+	          basename,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	basename_is_set = result;
+
+	/* Test error cases
+	 */
+	result = libodraw_internal_handle_get_basename(
+	          NULL,
+	          basename,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_internal_handle_get_basename(
+	          (libodraw_internal_handle_t *) handle,
+	          NULL,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( basename_is_set != 0 )
+	{
+		result = libodraw_internal_handle_get_basename(
+		          (libodraw_internal_handle_t *) handle,
+		          basename,
+		          1,
+		          &error );
+
+		ODRAW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_internal_handle_set_basename function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_internal_handle_set_basename(
+      libodraw_handle_t *handle )
+{
+	libcerror_error_t *error = NULL;
+	size_t basename_size     = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_internal_handle_set_basename(
+	          (libodraw_internal_handle_t *) handle,
+	          "test_basename",
+	          13,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_internal_handle_get_basename_size(
+	          (libodraw_internal_handle_t *) handle,
+	          &basename_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_SIZE(
+	 "basename_size",
+	 basename_size,
+	 (size_t) 14 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Setting the basename again replaces it
+	 */
+	result = libodraw_internal_handle_set_basename(
+	          (libodraw_internal_handle_t *) handle,
+	          "another_basename",
+	          16,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_internal_handle_get_basename_size(
+	          (libodraw_internal_handle_t *) handle,
+	          &basename_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_SIZE(
+	 "basename_size",
+	 basename_size,
+	 (size_t) 17 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_internal_handle_set_basename(
+	          NULL,
+	          "test_basename",
+	          13,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_internal_handle_set_basename(
+	          (libodraw_internal_handle_t *) handle,
+	          NULL,
+	          13,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+/* Tests the libodraw_internal_handle_get_basename_wide function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_internal_handle_get_basename_wide(
+      libodraw_handle_t *handle )
+{
+	wchar_t basename[ 256 ];
+
+	libcerror_error_t *error = NULL;
+	int basename_is_set       = 0;
+	int result                = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_internal_handle_get_basename_wide(
+	          (libodraw_internal_handle_t *) handle,
+	          basename,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	basename_is_set = result;
+
+	/* Test error cases
+	 */
+	result = libodraw_internal_handle_get_basename_wide(
+	          NULL,
+	          basename,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_internal_handle_get_basename_wide(
+	          (libodraw_internal_handle_t *) handle,
+	          NULL,
+	          256,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( basename_is_set != 0 )
+	{
+		result = libodraw_internal_handle_get_basename_wide(
+		          (libodraw_internal_handle_t *) handle,
+		          basename,
+		          1,
+		          &error );
+
+		ODRAW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_internal_handle_set_basename_wide function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_internal_handle_set_basename_wide(
+      libodraw_handle_t *handle )
+{
+	libcerror_error_t *error = NULL;
+	size_t basename_size     = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libodraw_internal_handle_set_basename_wide(
+	          (libodraw_internal_handle_t *) handle,
+	          L"test_basename",
+	          13,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_internal_handle_get_basename_size_wide(
+	          (libodraw_internal_handle_t *) handle,
+	          &basename_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_SIZE(
+	 "basename_size",
+	 basename_size,
+	 (size_t) 14 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Setting the basename again replaces it
+	 */
+	result = libodraw_internal_handle_set_basename_wide(
+	          (libodraw_internal_handle_t *) handle,
+	          L"another_basename",
+	          16,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_internal_handle_get_basename_size_wide(
+	          (libodraw_internal_handle_t *) handle,
+	          &basename_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_SIZE(
+	 "basename_size",
+	 basename_size,
+	 (size_t) 17 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_internal_handle_set_basename_wide(
+	          NULL,
+	          L"test_basename",
+	          13,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_internal_handle_set_basename_wide(
+	          (libodraw_internal_handle_t *) handle,
+	          NULL,
+	          13,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+#endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
+
 /* Tests the libodraw_handle_get_ascii_codepage function
  * Returns 1 if successful or 0 if not
  */
@@ -1570,9 +5167,9 @@ int odraw_test_handle_set_ascii_codepage(
 		 result,
 		 1 );
 
-	        ODRAW_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		ODRAW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 	/* Test error cases
 	 */
@@ -1609,9 +5206,9 @@ int odraw_test_handle_set_ascii_codepage(
 		 result,
 		 -1 );
 
-	        ODRAW_TEST_ASSERT_IS_NOT_NULL(
-	         "error",
-	         error );
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
 
 		libcerror_error_free(
 		 &error );
@@ -4253,11 +7850,19 @@ int main(
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
-#if defined( LIBODRAW_HAVE_BFIO )
+#if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
-		/* TODO add test for libodraw_handle_open_file_io_handle */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_file_io_handle",
+		 odraw_test_handle_open_file_io_handle,
+		 source );
 
-#endif /* defined( LIBODRAW_HAVE_BFIO ) */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_handle_io_handle",
+		 odraw_test_handle_open_handle_io_handle,
+		 source );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
 		ODRAW_TEST_RUN(
 		 "libodraw_handle_close",
@@ -4280,32 +7885,58 @@ int main(
 		 result,
 		 1 );
 
-	        ODRAW_TEST_ASSERT_IS_NOT_NULL(
-	         "handle",
-	         handle );
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "handle",
+		 handle );
 
-	        ODRAW_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		ODRAW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 
 		ODRAW_TEST_RUN_WITH_ARGS(
 		 "libodraw_handle_signal_abort",
 		 odraw_test_handle_signal_abort,
 		 handle );
 
-		/* TODO: add tests for libodraw_handle_open_data_files */
-
-		/* TODO: add tests for libodraw_handle_open_data_files_file_io_pool */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_data_files",
+		 odraw_test_handle_open_data_files,
+		 source );
 
 #if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
-		/* TODO: add tests for libodraw_handle_open_data_file */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_data_files_file_io_pool",
+		 odraw_test_handle_open_data_files_file_io_pool,
+		 source );
 
-		/* TODO: add tests for libodraw_handle_open_data_file_wide */
+#endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
-		/* TODO: add tests for libodraw_handle_open_data_file_io_handle */
+#if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
-		/* TODO: add tests for libodraw_handle_open_read */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_data_file",
+		 odraw_test_handle_open_data_file,
+		 source );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_data_file_wide",
+		 odraw_test_handle_open_data_file_wide,
+		 source );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_data_file_io_handle",
+		 odraw_test_handle_open_data_file_io_handle,
+		 source );
+
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_open_read",
+		 odraw_test_handle_open_read,
+		 handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
@@ -4316,21 +7947,32 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
-		/* TODO: add tests for libodraw_handle_read_buffer_from_run_out */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_read_buffer_from_run_out",
+		 odraw_test_handle_read_buffer_from_run_out,
+		 handle );
 
-		/* TODO: add tests for libodraw_handle_read_buffer_from_lead_out */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_read_buffer_from_lead_out",
+		 odraw_test_handle_read_buffer_from_lead_out,
+		 handle );
 
-		/* TODO: add tests for libodraw_handle_read_buffer_from_unspecified_sector */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_read_buffer_from_unspecified_sector",
+		 odraw_test_handle_read_buffer_from_unspecified_sector,
+		 handle );
 
-		/* TODO: add tests for libodraw_handle_read_buffer_from_track */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_read_buffer_from_track",
+		 odraw_test_handle_read_buffer_from_track,
+		 handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
-		/* TODO: add tests for libodraw_handle_read_buffer_at_offset */
-
-		/* TODO: add tests for libodraw_handle_write_buffer */
-
-		/* TODO: add tests for libodraw_handle_write_buffer_at_offset */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_read_buffer_at_offset",
+		 odraw_test_handle_read_buffer_at_offset,
+		 handle );
 
 		ODRAW_TEST_RUN_WITH_ARGS(
 		 "libodraw_handle_seek_offset",
@@ -4339,11 +7981,20 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
-		/* TODO: add tests for libodraw_handle_get_run_out_at_offset */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_get_run_out_at_offset",
+		 odraw_test_handle_get_run_out_at_offset,
+		 handle );
 
-		/* TODO: add tests for libodraw_handle_get_lead_out_at_offset */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_get_lead_out_at_offset",
+		 odraw_test_handle_get_lead_out_at_offset,
+		 handle );
 
-		/* TODO: add tests for libodraw_handle_get_track_at_offset */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_get_track_at_offset",
+		 odraw_test_handle_get_track_at_offset,
+		 handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
@@ -4359,9 +8010,15 @@ int main(
 		 odraw_test_internal_handle_get_basename_size,
 		 handle );
 
-		/* TODO: add tests for libodraw_internal_handle_get_basename */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_internal_handle_get_basename",
+		 odraw_test_internal_handle_get_basename,
+		 handle );
 
-		/* TODO: add tests for libodraw_internal_handle_set_basename */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_internal_handle_set_basename",
+		 odraw_test_internal_handle_set_basename,
+		 handle );
 
 #if defined( HAVE_WIDE_CHARACTER_TYPE )
 
@@ -4370,9 +8027,15 @@ int main(
 		 odraw_test_internal_handle_get_basename_size_wide,
 		 handle );
 
-		/* TODO: add tests for libodraw_internal_handle_get_basename_wide */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_internal_handle_get_basename_wide",
+		 odraw_test_internal_handle_get_basename_wide,
+		 handle );
 
-		/* TODO: add tests for libodraw_internal_handle_set_basename_wide */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_internal_handle_set_basename_wide",
+		 odraw_test_internal_handle_set_basename_wide,
+		 handle );
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
@@ -4380,7 +8043,10 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
 
-		/* TODO: add tests for libodraw_handle_set_media_values */
+		ODRAW_TEST_RUN_WITH_ARGS(
+		 "libodraw_handle_set_media_values",
+		 odraw_test_handle_set_media_values,
+		 handle );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
@@ -4399,12 +8065,6 @@ int main(
 		 odraw_test_handle_get_number_of_data_files,
 		 handle );
 
-		/* TODO: add tests for libodraw_handle_get_data_file */
-
-		/* TODO: add tests for libodraw_handle_append_data_file */
-
-		/* TODO: add tests for libodraw_handle_append_data_file_wide */
-
 		/* Clean up
 		 */
 		result = odraw_test_handle_close_source(
@@ -4417,12 +8077,12 @@ int main(
 		 0 );
 
 		ODRAW_TEST_ASSERT_IS_NULL(
-	         "handle",
-	         handle );
+		 "handle",
+		 handle );
 
-	        ODRAW_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		ODRAW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 

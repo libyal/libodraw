@@ -943,6 +943,35 @@ on_error:
 	return( -1 );
 }
 
+/* Opens a handle using a Basic File IO (bfio) handle of a table of contents (TOC) file
+ * Returns 1 if successful or -1 on error
+ */
+int libodraw_handle_open_handle_io_handle(
+     libodraw_handle_t *handle,
+     libbfio_handle_t *file_io_handle,
+     int access_flags,
+     libcerror_error_t **error )
+{
+	static char *function = "libodraw_handle_open_handle_io_handle";
+
+	if( libodraw_handle_open_file_io_handle(
+	     handle,
+	     file_io_handle,
+	     access_flags,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open file IO handle.",
+		 function );
+
+		return( -1 );
+	}
+	return( 1 );
+}
+
 /* Opens the data files
  * If the data filenames were not set explicitly this function assumes the data files
  * are in the same location as the table of contents (TOC) file
@@ -1897,7 +1926,7 @@ int libodraw_handle_open_read(
 	}
 	if( libcdata_array_empty(
 	     internal_handle->data_file_descriptors_array,
-	     (int (*)(intptr_t **, libcerror_error_t **)) &libodraw_track_value_free,
+	     (int (*)(intptr_t **, libcerror_error_t **)) &libodraw_data_file_descriptor_free,
 	     error ) != 1 )
 	{
 		libcerror_error_set(

@@ -270,6 +270,737 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libodraw_track_value_set function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_track_value_set(
+      void )
+{
+	libcerror_error_t *error            = NULL;
+	libodraw_track_value_t *track_value = NULL;
+	uint64_t data_file_start_sector     = 0;
+	uint64_t number_of_sectors          = 0;
+	uint64_t start_sector               = 0;
+	uint8_t track_type                  = 0;
+	uint32_t bytes_per_sector           = 0;
+	int data_file_index                 = 0;
+	int result                          = 0;
+
+	/* Initialize test
+	 */
+	result = libodraw_track_value_initialize(
+	          &track_value,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "track_value",
+	 track_value );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 100,
+	          (uint64_t) 50,
+	          LIBODRAW_TRACK_TYPE_MODE1_2048,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "end_sector",
+	 track_value->end_sector,
+	 (uint64_t) 150 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "data_file_offset",
+	 track_value->data_file_offset,
+	 (int64_t) 0 );
+
+	result = libodraw_track_value_get(
+	          track_value,
+	          &start_sector,
+	          &number_of_sectors,
+	          &track_type,
+	          &data_file_index,
+	          &data_file_start_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "start_sector",
+	 start_sector,
+	 (uint64_t) 100 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "number_of_sectors",
+	 number_of_sectors,
+	 (uint64_t) 50 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE1_2048 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "data_file_index",
+	 data_file_index,
+	 0 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "data_file_start_sector",
+	 data_file_start_sector,
+	 (uint64_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_track_value_get_bytes_per_sector(
+	          track_value,
+	          &bytes_per_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT32(
+	 "bytes_per_sector",
+	 bytes_per_sector,
+	 (uint32_t) 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test that the AUDIO, MODE1_2352, MODE2_2352 and CDI_2352
+	 * track types result in 2352 bytes per sector
+	 */
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 10,
+	          (uint64_t) 10,
+	          LIBODRAW_TRACK_TYPE_AUDIO,
+	          1,
+	          (uint64_t) 10,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_track_value_get_bytes_per_sector(
+	          track_value,
+	          &bytes_per_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT32(
+	 "bytes_per_sector",
+	 bytes_per_sector,
+	 (uint32_t) 2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test that the CDG track type results in 2448 bytes per sector
+	 */
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_CDG,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_track_value_get_bytes_per_sector(
+	          track_value,
+	          &bytes_per_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT32(
+	 "bytes_per_sector",
+	 bytes_per_sector,
+	 (uint32_t) 2448 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test that the MODE2_2324 track type results in 2324 bytes per sector
+	 */
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_MODE2_2324,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_track_value_get_bytes_per_sector(
+	          track_value,
+	          &bytes_per_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT32(
+	 "bytes_per_sector",
+	 bytes_per_sector,
+	 (uint32_t) 2324 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test that the MODE2_2336 and CDI_2336 track types
+	 * result in 2336 bytes per sector
+	 */
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_MODE2_2336,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_track_value_get_bytes_per_sector(
+	          track_value,
+	          &bytes_per_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT32(
+	 "bytes_per_sector",
+	 bytes_per_sector,
+	 (uint32_t) 2336 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_track_value_set(
+	          NULL,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_AUDIO,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) INT64_MAX + 1,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_AUDIO,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 0,
+	          (uint64_t) INT64_MAX + 1,
+	          LIBODRAW_TRACK_TYPE_AUDIO,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          200,
+	          0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_AUDIO,
+	          -1,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_AUDIO,
+	          0,
+	          (uint64_t) INT64_MAX + 1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 5,
+	          (uint64_t) 0,
+	          LIBODRAW_TRACK_TYPE_AUDIO,
+	          0,
+	          (uint64_t) 10,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libodraw_track_value_free(
+	          &track_value,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "track_value",
+	 track_value );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( track_value != NULL )
+	{
+		libodraw_track_value_free(
+		 &track_value,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_track_value_get function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_track_value_get(
+      void )
+{
+	libcerror_error_t *error            = NULL;
+	libodraw_track_value_t *track_value = NULL;
+	uint64_t data_file_start_sector     = 0;
+	uint64_t number_of_sectors          = 0;
+	uint64_t start_sector               = 0;
+	uint8_t track_type                  = 0;
+	int data_file_index                 = 0;
+	int result                          = 0;
+
+	/* Initialize test
+	 */
+	result = libodraw_track_value_initialize(
+	          &track_value,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "track_value",
+	 track_value );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libodraw_track_value_set(
+	          track_value,
+	          (uint64_t) 100,
+	          (uint64_t) 50,
+	          LIBODRAW_TRACK_TYPE_MODE2_2352,
+	          3,
+	          (uint64_t) 10,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_track_value_get(
+	          track_value,
+	          &start_sector,
+	          &number_of_sectors,
+	          &track_type,
+	          &data_file_index,
+	          &data_file_start_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "start_sector",
+	 start_sector,
+	 (uint64_t) 100 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "number_of_sectors",
+	 number_of_sectors,
+	 (uint64_t) 50 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "track_type",
+	 track_type,
+	 LIBODRAW_TRACK_TYPE_MODE2_2352 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "data_file_index",
+	 data_file_index,
+	 3 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "data_file_start_sector",
+	 data_file_start_sector,
+	 (uint64_t) 10 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_track_value_get(
+	          NULL,
+	          &start_sector,
+	          &number_of_sectors,
+	          &track_type,
+	          &data_file_index,
+	          &data_file_start_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_get(
+	          track_value,
+	          NULL,
+	          &number_of_sectors,
+	          &track_type,
+	          &data_file_index,
+	          &data_file_start_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_get(
+	          track_value,
+	          &start_sector,
+	          NULL,
+	          &track_type,
+	          &data_file_index,
+	          &data_file_start_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_get(
+	          track_value,
+	          &start_sector,
+	          &number_of_sectors,
+	          NULL,
+	          &data_file_index,
+	          &data_file_start_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_get(
+	          track_value,
+	          &start_sector,
+	          &number_of_sectors,
+	          &track_type,
+	          NULL,
+	          &data_file_start_sector,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_track_value_get(
+	          track_value,
+	          &start_sector,
+	          &number_of_sectors,
+	          &track_type,
+	          &data_file_index,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libodraw_track_value_free(
+	          &track_value,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "track_value",
+	 track_value );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( track_value != NULL )
+	{
+		libodraw_track_value_free(
+		 &track_value,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* Tests the libodraw_track_value_get_bytes_per_sector function
  * Returns 1 if successful or 0 if not
  */
@@ -415,9 +1146,13 @@ int main(
 	 "libodraw_track_value_free",
 	 odraw_test_track_value_free );
 
-	/* TODO: add tests for libodraw_track_value_get */
+	ODRAW_TEST_RUN(
+	 "libodraw_track_value_get",
+	 odraw_test_track_value_get );
 
-	/* TODO: add tests for libodraw_track_value_set */
+	ODRAW_TEST_RUN(
+	 "libodraw_track_value_set",
+	 odraw_test_track_value_set );
 
 	ODRAW_TEST_RUN(
 	 "libodraw_track_value_get_bytes_per_sector",

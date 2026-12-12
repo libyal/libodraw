@@ -77,7 +77,7 @@ int libodraw_error_sprint(
  */
 int libodraw_error_backtrace_fprint(
      libodraw_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

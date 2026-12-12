@@ -270,6 +270,341 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libodraw_sector_range_set function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_sector_range_set(
+      void )
+{
+	libcerror_error_t *error              = NULL;
+	libodraw_sector_range_t *sector_range = NULL;
+	uint64_t number_of_sectors            = 0;
+	uint64_t start_sector                 = 0;
+	int result                            = 0;
+
+	/* Initialize test
+	 */
+	result = libodraw_sector_range_initialize(
+	          &sector_range,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "sector_range",
+	 sector_range );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libodraw_sector_range_set(
+	          sector_range,
+	          (uint64_t) 100,
+	          (uint64_t) 50,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "end_sector",
+	 sector_range->end_sector,
+	 (uint64_t) 150 );
+
+	result = libodraw_sector_range_get(
+	          sector_range,
+	          &start_sector,
+	          &number_of_sectors,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "start_sector",
+	 start_sector,
+	 (uint64_t) 100 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "number_of_sectors",
+	 number_of_sectors,
+	 (uint64_t) 50 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_sector_range_set(
+	          NULL,
+	          (uint64_t) 0,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_sector_range_set(
+	          sector_range,
+	          (uint64_t) INT64_MAX + 1,
+	          (uint64_t) 0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_sector_range_set(
+	          sector_range,
+	          (uint64_t) 0,
+	          (uint64_t) INT64_MAX + 1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libodraw_sector_range_free(
+	          &sector_range,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "sector_range",
+	 sector_range );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( sector_range != NULL )
+	{
+		libodraw_sector_range_free(
+		 &sector_range,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libodraw_sector_range_get function
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_sector_range_get(
+      void )
+{
+	libcerror_error_t *error              = NULL;
+	libodraw_sector_range_t *sector_range = NULL;
+	uint64_t number_of_sectors            = 0;
+	uint64_t start_sector                 = 0;
+	int result                            = 0;
+
+	/* Initialize test
+	 */
+	result = libodraw_sector_range_initialize(
+	          &sector_range,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "sector_range",
+	 sector_range );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libodraw_sector_range_set(
+	          sector_range,
+	          (uint64_t) 100,
+	          (uint64_t) 50,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_sector_range_get(
+	          sector_range,
+	          &start_sector,
+	          &number_of_sectors,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "start_sector",
+	 start_sector,
+	 (uint64_t) 100 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "number_of_sectors",
+	 number_of_sectors,
+	 (uint64_t) 50 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libodraw_sector_range_get(
+	          NULL,
+	          &start_sector,
+	          &number_of_sectors,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_sector_range_get(
+	          sector_range,
+	          NULL,
+	          &number_of_sectors,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_sector_range_get(
+	          sector_range,
+	          &start_sector,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libodraw_sector_range_free(
+	          &sector_range,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "sector_range",
+	 sector_range );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( sector_range != NULL )
+	{
+		libodraw_sector_range_free(
+		 &sector_range,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
 /* The main program
@@ -297,9 +632,13 @@ int main(
 	 "libodraw_sector_range_free",
 	 odraw_test_sector_range_free );
 
-	/* TODO: add tests for libodraw_sector_range_get */
+	ODRAW_TEST_RUN(
+	 "libodraw_sector_range_get",
+	 odraw_test_sector_range_get );
 
-	/* TODO: add tests for libodraw_sector_range_set */
+	ODRAW_TEST_RUN(
+	 "libodraw_sector_range_set",
+	 odraw_test_sector_range_set );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
