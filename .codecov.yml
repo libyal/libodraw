@@ -18,4 +18,6 @@ coverage:
     - "libcthreads/*"
     - "libhmac/*"
     - "libuna/*"
+    - "libodraw/libodraw_cue_parser.[ch]"
+    - "libodraw/libodraw_cue_scanner.c"
     - "tests/*"

@@ -302,7 +302,7 @@ Some optical disc drives will ignore the block type bits.
 
 === Sector offset
 
-[yellow-backgound]*If the Lead-in Area contains a Digital Data Track, the
+[yellow-background]*If the Lead-in Area contains a Digital Data Track, the
 Sector Address of the Headers in this area shall contain the Physical Address
 of the Sector expressed in terms of the relative time elapsed since the
 beginning of the Lead-in Area.*

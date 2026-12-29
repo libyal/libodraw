@@ -40,7 +40,7 @@
 #define INFO_HANDLE_NOTIFY_STREAM		stdout
 
 /* Retrieves the data file type
- * Returns a string represenation of the data file type
+ * Returns a string representation of the data file type
  */
 const char *info_handle_get_data_file_type(
              uint8_t data_file_type )
@@ -69,7 +69,7 @@ const char *info_handle_get_data_file_type(
 }
 
 /* Retrieves the track type
- * Returns a string represenation of the track type
+ * Returns a string representation of the track type
  */
 const char *info_handle_get_track_type(
              uint8_t track_type )

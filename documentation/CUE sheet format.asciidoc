@@ -669,7 +669,7 @@ MSF 00:02:00 equals LBA 0.
 [cols="1,5",options="header"]
 |===
 | Title: | GNU Compact Disc Input and Control Library
-| Auhtor(s): | Free Software Foundation
+| Author(s): | Free Software Foundation
 | URL: | http://www.gnu.org/software/libcdio/ +
 http://www.gnu.org/software/libcdio/libcdio.html#SEC22
 |===
@@ -679,7 +679,7 @@ http://www.gnu.org/software/libcdio/libcdio.html#SEC22
 [cols="1,5",options="header"]
 |===
 | Title: | CUE Sheet Parser Library
-| Auhtor(s): | jrkay
+| Author(s): | jrkay
 | URL: | http://sourceforge.net/projects/libcue
 |===
 

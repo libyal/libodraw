@@ -37,7 +37,7 @@
 	lba += frames; \
 	lba -= 150;
 
-static uint8_t libodraw_sector_synchronisation_data[ 12 ] = \
+static uint8_t libodraw_sector_synchronization_data[ 12 ] = \
 	{ 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00 };
 
 /* Creates an IO handle
@@ -311,14 +311,14 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 #endif
 				if( memory_compare(
 				     &( sector_data[ sector_data_offset ] ),
-				     libodraw_sector_synchronisation_data,
+				     libodraw_sector_synchronization_data,
 				     12 ) != 0 )
 				{
 					libcerror_error_set(
 					 error,
 					 LIBCERROR_ERROR_DOMAIN_INPUT,
 					 LIBCERROR_INPUT_ERROR_VALUE_MISMATCH,
-					 "%s: unsupported sector synchronisation data.",
+					 "%s: unsupported sector synchronization data.",
 					 function );
 
 					return( -1 );
@@ -327,7 +327,7 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: sector: %" PRIu32 " synchronisation data:\n",
+				 	 "%s: sector: %" PRIu32 " synchronization data:\n",
 					 function,
 					 sector_index );
 					libcnotify_print_data(
@@ -475,14 +475,14 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 					}
 					if( memory_copy(
 					     &( buffer[ buffer_offset ] ),
-					     libodraw_sector_synchronisation_data,
+					     libodraw_sector_synchronization_data,
 					     read_size ) == NULL )
 					{
 						libcerror_error_set(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 						 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-						 "%s: unsupported copy sector synchronisation data to buffer.",
+						 "%s: unsupported copy sector synchronization data to buffer.",
 						 function );
 
 						return( -1 );
