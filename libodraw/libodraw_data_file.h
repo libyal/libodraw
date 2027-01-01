@@ -25,8 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "libodraw_extern.h"
 #include "libodraw_data_file_descriptor.h"
+#include "libodraw_extern.h"
 #include "libodraw_handle.h"
 #include "libodraw_libcerror.h"
 #include "libodraw_types.h"
@@ -99,7 +99,8 @@ int libodraw_data_file_set_filename_wide(
      const wchar_t *filename,
      size_t filename_length,
      libcerror_error_t **error );
-#endif
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
 LIBODRAW_EXTERN \
 int libodraw_data_file_get_type(

@@ -72,6 +72,8 @@ string_unquoted		[^\x00-\x20\x7f]+
 
 white_space		[\a\b\c\e\f\t\v ]+
 
+%x REM
+
 %%
 
 CATALOG {
@@ -327,12 +329,20 @@ REM[ \t]+SESSION {
 }
 
 REM[ \t]+ {
-	/* BEGIN( REM ); */
-
 	libodraw_cue_scanner_token_print(
 	 "CUE_REMARK" );
 
+	BEGIN( REM );
+
 	return( CUE_REMARK );
+}
+
+<REM>[^\r\n]+ ;
+
+<REM>(\r\n|\n|\r) {
+	BEGIN( INITIAL );
+
+	return( CUE_END_OF_LINE );
 }
 
 {cue_catalog_number} {

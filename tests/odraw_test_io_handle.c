@@ -21,14 +21,11 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
-#endif
-
-#if defined( HAVE_STRING_H ) || defined( WINAPI )
-#include <string.h>
 #endif
 
 #include "odraw_test_libcerror.h"
@@ -412,6 +409,7 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	libodraw_io_handle_t *io_handle   = NULL;
 	uint8_t *buffer                   = NULL;
 	uint8_t *sector_data              = NULL;
+	void *memset_result               = NULL;
 	size_t buffer_size                = 0;
 	size_t number_of_bytes            = 0;
 	size_t sector_data_size           = 0;
@@ -423,14 +421,13 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	 */
 	sector_data_size = 2336;
 
-	sector_data = (uint8_t *) malloc( 2352 );
+	sector_data = (uint8_t *) memory_allocate(
+	                           sizeof( uint8_t ) * 2352 );
 
-	if( sector_data == NULL )
-	{
-		fprintf( stdout, "unable to create sector data.\n" );
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "sector_data",
+	 sector_data );
 
-		goto on_error;
-	}
 	for( number_of_bytes = 0;
 	     number_of_bytes < sector_data_size;
 	     number_of_bytes++ )
@@ -463,15 +460,21 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	buffer_size   = 497;
 	sector_offset = 1868;
 
-	buffer = (uint8_t *) malloc( buffer_size );
+	buffer = (uint8_t *) memory_allocate(
+	                      sizeof( uint8_t ) * buffer_size );
 
-	if( buffer == NULL )
-	{
-		fprintf( stdout, "unable to create buffer.\n" );
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "buffer",
+	 buffer );
 
-		goto on_error;
-	}
-	memset( buffer, 0xee, buffer_size );
+	memset_result = memory_set(
+	                 buffer,
+	                 0xee,
+	                 buffer_size );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
 	              io_handle,
@@ -494,24 +497,33 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	 "error",
 	 error );
 
-	if( memcmp(
-	     buffer,
-	     &( sector_data[ sector_offset ] ),
-	     468 ) != 0 )
-	{
-		fprintf( stdout, "unexpected buffer content.\n" );
+	result = memory_compare(
+	          buffer,
+	          &( sector_data[ sector_offset ] ),
+	          468 );
 
-		goto on_error;
-	}
-	if( ( buffer[ read_count     ] != 0xee )
-	 || ( buffer[ read_count + 1 ] != 0xee )
-	 || ( buffer[ read_count + 2 ] != 0xee ) )
-	{
-		fprintf( stdout, "unexpected data beyond read count.\n" );
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
-		goto on_error;
-	}
-	free( buffer );
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ read_count ]",
+	 buffer[ read_count ],
+	 0xee );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ read_count + 1 ]",
+	 buffer[ read_count + 1 ],
+	 0xee );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ read_count + 2 ]",
+	 buffer[ read_count + 2 ],
+	 0xee );
+
+	memory_free(
+	 buffer );
 
 	buffer = NULL;
 
@@ -519,36 +531,53 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	 */
 	buffer_size = 2048;
 
-	buffer = (uint8_t *) malloc( buffer_size );
+	buffer = (uint8_t *) memory_allocate(
+	                      sizeof( uint8_t ) * buffer_size );
 
-	if( buffer == NULL )
-	{
-		fprintf( stdout, "unable to create buffer.\n" );
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "buffer",
+	 buffer );
 
-		goto on_error;
-	}
-	memset( buffer, 0xee, buffer_size );
+	memset_result = memory_set(
+	                 buffer,
+	                 0xee,
+	                 buffer_size );
 
-	memset( sector_data, 0, 2352 );
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
-	sector_data[ 0 ] = 0x00;
-	sector_data[ 1 ] = 0xff;
-	sector_data[ 2 ] = 0xff;
-	sector_data[ 3 ] = 0xff;
-	sector_data[ 4 ] = 0xff;
-	sector_data[ 5 ] = 0xff;
-	sector_data[ 6 ] = 0xff;
-	sector_data[ 7 ] = 0xff;
-	sector_data[ 8 ] = 0xff;
-	sector_data[ 9 ] = 0xff;
+	memset_result = memory_set(
+	                 sector_data,
+	                 0,
+	                 2352 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	sector_data[ 0 ]  = 0x00;
+	sector_data[ 1 ]  = 0xff;
+	sector_data[ 2 ]  = 0xff;
+	sector_data[ 3 ]  = 0xff;
+	sector_data[ 4 ]  = 0xff;
+	sector_data[ 5 ]  = 0xff;
+	sector_data[ 6 ]  = 0xff;
+	sector_data[ 7 ]  = 0xff;
+	sector_data[ 8 ]  = 0xff;
+	sector_data[ 9 ]  = 0xff;
 	sector_data[ 10 ] = 0xff;
 	sector_data[ 11 ] = 0x00;
-	sector_data[ 15 ]  = 0x01;
+	sector_data[ 15 ] = 0x01;
 
-	memset(
-	 &( sector_data[ 16 ] ),
-	 0x5a,
-	 2048 );
+	memset_result = memory_set(
+	                 &( sector_data[ 16 ] ),
+	                 0x5a,
+	                 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
 
 	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
 	              io_handle,
@@ -571,21 +600,882 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	 "error",
 	 error );
 
-	if( memcmp(
-	     buffer,
-	     &( sector_data[ 16 ] ),
-	     2048 ) != 0 )
-	{
-		fprintf( stdout, "unexpected buffer content.\n" );
+	result = memory_compare(
+	          buffer,
+	          &( sector_data[ 16 ] ),
+	          2048 );
 
-		goto on_error;
-	}
-	free( buffer );
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 buffer );
 
 	buffer = NULL;
 
-	/* Test error cases
+	/* Test MODE2/2352 with valid XA sub-header to 2048 buffer
 	 */
+	buffer_size = 2048;
+
+	buffer = (uint8_t *) memory_allocate(
+	                      sizeof( uint8_t ) * buffer_size );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "buffer",
+	 buffer );
+
+	memset_result = memory_set(
+	                 sector_data,
+	                 0,
+	                 2352 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	sector_data[ 0 ]  = 0x00;
+	sector_data[ 1 ]  = 0xff;
+	sector_data[ 2 ]  = 0xff;
+	sector_data[ 3 ]  = 0xff;
+	sector_data[ 4 ]  = 0xff;
+	sector_data[ 5 ]  = 0xff;
+	sector_data[ 6 ]  = 0xff;
+	sector_data[ 7 ]  = 0xff;
+	sector_data[ 8 ]  = 0xff;
+	sector_data[ 9 ]  = 0xff;
+	sector_data[ 10 ] = 0xff;
+	sector_data[ 11 ] = 0x00;
+	sector_data[ 15 ] = 0x02;
+
+	/* Valid XA sub-header (2 identical 4-byte copies, channel < 32)
+	 */
+	sector_data[ 16 ] = 0x00;
+	sector_data[ 17 ] = 0x01;
+	sector_data[ 18 ] = 0x08;
+	sector_data[ 19 ] = 0x00;
+	sector_data[ 20 ] = 0x00;
+	sector_data[ 21 ] = 0x01;
+	sector_data[ 22 ] = 0x08;
+	sector_data[ 23 ] = 0x00;
+
+	memset_result = memory_set(
+	                 &( sector_data[ 24 ] ),
+	                 0x3c,
+	                 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_MODE2_2352,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          buffer,
+	          &( sector_data[ 24 ] ),
+	          2048 );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test MODE2/2352 with mismatched XA sub-header
+	 */
+	sector_data[ 20 ] = 0xff;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_MODE2_2352,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test MODE2/2352 with unsupported XA channel >= 32
+	 */
+	sector_data[ 20 ] = 0x00;
+	sector_data[ 17 ] = 32;
+	sector_data[ 21 ] = 32;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_MODE2_2352,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test MODE1/2352 with invalid synchronization header
+	 */
+	sector_data[ 0 ] = 0xaa;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_MODE1_2352,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test MODE1/2352 with sector data too small (<= 16 bytes)
+	 */
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              16,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_MODE1_2352,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test AUDIO track with 2048 bytes_per_sector (zero-filled)
+	 */
+	memset_result = memory_set(
+	                 buffer,
+	                 0xee,
+	                 buffer_size );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_AUDIO,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 0 ]",
+	 buffer[ 0 ],
+	 0 );
+
+	/* Test UNKNOWN track with 2352 bytes_per_sector and multi-sector buffer
+	 */
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_UNKNOWN,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test multi-sector loop with MODE1_2352 and buffer larger than 1 sector
+	 */
+	memory_free(
+	 buffer );
+
+	buffer_size = 4096;
+
+	buffer = (uint8_t *) memory_allocate(
+	                      sizeof( uint8_t ) * buffer_size );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "buffer",
+	 buffer );
+
+	sector_data[ 0 ] = 0x00;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_MODE1_2352,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test MODE2_2336 with buffer larger than 1 sector
+	 */
+	sector_data[ 17 ] = 0x01;
+	sector_data[ 21 ] = 0x01;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              &( sector_data[ 16 ] ),
+	              2336,
+	              2336,
+	              LIBODRAW_TRACK_TYPE_MODE2_2336,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test UNKNOWN 2352 with buffer larger than 1 sector
+	 */
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_UNKNOWN,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test io_handle->bytes_per_sector == 2352 with mode 1, mode 2, mode 0
+	 */
+	io_handle->bytes_per_sector = 2352;
+	io_handle->mode             = 1;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              2352,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test truncated buffer sizes for mode 1 (hits every early break)
+	 */
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              12,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 12 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              13,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 13 );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              14,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 14 );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              15,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 15 );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              16,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 16 );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              2066,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2066 );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              2072,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2072 );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              2100,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2100 );
+
+	/* Test mode 2
+	 */
+	io_handle->mode = 2;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE2_2048,
+	              buffer,
+	              2352,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2344 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test mode 0 (default) full and truncated
+	 */
+	io_handle->mode = 0;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_UNKNOWN,
+	              buffer,
+	              2352,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2352 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_UNKNOWN,
+	              buffer,
+	              10,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 10 );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_UNKNOWN,
+	              buffer,
+	              2100,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2100 );
+
+	/* Test sector_data_size > SSIZE_MAX and buffer_size > SSIZE_MAX
+	 */
+	io_handle->bytes_per_sector = 2048;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              (size_t) SSIZE_MAX + 1,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test sector_data_offset >= sector_data_size after header skip
+	 */
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              16,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_UNKNOWN,
+	              buffer,
+	              buffer_size,
+	              0,
+	              0,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_ODRAW_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+
+	/* Test memcpy/memset failures
+	 */
+	odraw_test_memset_attempts_before_fail = 0;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2352,
+	              2352,
+	              LIBODRAW_TRACK_TYPE_AUDIO,
+	              buffer,
+	              2048,
+	              0,
+	              0,
+	              &error );
+
+	if( odraw_test_memset_attempts_before_fail != -1 )
+	{
+		odraw_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	odraw_test_memcpy_attempts_before_fail = 0;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              2048,
+	              0,
+	              0,
+	              &error );
+
+	if( odraw_test_memcpy_attempts_before_fail != -1 )
+	{
+		odraw_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	io_handle->bytes_per_sector = 2352;
+	io_handle->mode             = 1;
+
+	odraw_test_memcpy_attempts_before_fail = 0;
+
+	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+	              io_handle,
+	              sector_data,
+	              2048,
+	              2048,
+	              LIBODRAW_TRACK_TYPE_MODE1_2048,
+	              buffer,
+	              2352,
+	              0,
+	              0,
+	              &error );
+
+	if( odraw_test_memcpy_attempts_before_fail != -1 )
+	{
+		odraw_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Fail memset for checksum (0), reserved (1), ECC (2)
+	 */
+	for( number_of_bytes = 0;
+	     number_of_bytes < 3;
+	     number_of_bytes++ )
+	{
+		odraw_test_memset_attempts_before_fail = (int) number_of_bytes;
+
+		read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+		              io_handle,
+		              sector_data,
+		              2048,
+		              2048,
+		              LIBODRAW_TRACK_TYPE_MODE1_2048,
+		              buffer,
+		              2352,
+		              0,
+		              0,
+		              &error );
+
+		if( odraw_test_memset_attempts_before_fail != -1 )
+		{
+			odraw_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+			 "read_count",
+			 read_count,
+			 (ssize_t) -1 );
+
+			ODRAW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Fail memset for mode 0 header (0) and trailer (1)
+	 */
+	io_handle->mode = 0;
+
+	for( number_of_bytes = 0;
+	     number_of_bytes < 2;
+	     number_of_bytes++ )
+	{
+		odraw_test_memset_attempts_before_fail = (int) number_of_bytes;
+
+		read_count = libodraw_io_handle_copy_sector_data_to_buffer(
+		              io_handle,
+		              sector_data,
+		              2048,
+		              2048,
+		              LIBODRAW_TRACK_TYPE_UNKNOWN,
+		              buffer,
+		              2352,
+		              0,
+		              0,
+		              &error );
+
+		if( odraw_test_memset_attempts_before_fail != -1 )
+		{
+			odraw_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+			 "read_count",
+			 read_count,
+			 (ssize_t) -1 );
+
+			ODRAW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	io_handle->bytes_per_sector = 2048;
+
+#endif /* defined( HAVE_ODRAW_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
+	memory_free(
+	 buffer );
+
+	buffer = NULL;
 	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
 	              NULL,
 	              sector_data,
@@ -690,14 +1580,13 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	 */
 	buffer_size = 2048;
 
-	buffer = (uint8_t *) malloc( buffer_size );
+	buffer = (uint8_t *) memory_allocate(
+	                      sizeof( uint8_t ) * buffer_size );
 
-	if( buffer == NULL )
-	{
-		fprintf( stdout, "unable to create buffer.\n" );
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "buffer",
+	 buffer );
 
-		goto on_error;
-	}
 	read_count = libodraw_io_handle_copy_sector_data_to_buffer(
 	              io_handle,
 	              sector_data,
@@ -722,7 +1611,8 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	libcerror_error_free(
 	 &error );
 
-	free( buffer );
+	memory_free(
+	 buffer );
 
 	buffer = NULL;
 
@@ -743,7 +1633,8 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 	 "error",
 	 error );
 
-	free( sector_data );
+	memory_free(
+	 sector_data );
 
 	sector_data = NULL;
 
@@ -752,11 +1643,13 @@ int odraw_test_io_handle_copy_sector_data_to_buffer(
 on_error:
 	if( buffer != NULL )
 	{
-		free( buffer );
+		memory_free(
+		 buffer );
 	}
 	if( sector_data != NULL )
 	{
-		free( sector_data );
+		memory_free(
+		 sector_data );
 	}
 	if( error != NULL )
 	{

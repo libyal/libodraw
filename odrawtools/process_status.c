@@ -193,12 +193,12 @@ int process_status_get_ctime_string(
 		return( -1 );
 	}
 	string[ static_ctime_string_length ] = 0;
-#endif
+#endif /* defined( _MSC_VER ) */
 
 	return( 1 );
 }
 
-#endif
+#endif /* defined( HAVE_CTIME ) || defined( HAVE_CTIME_R ) || defined( WINAPI ) */
 
 #if defined( HAVE_GMTIME ) || defined( HAVE_GMTIME_R ) || defined( WINAPI )
 
@@ -297,12 +297,12 @@ int process_status_get_time_elements_in_utc(
 
 		return( -1 );
 	}
-#endif
+#endif /* defined( _MSC_VER ) */
 
 	return( 1 );
 }
 
-#endif
+#endif /* defined( HAVE_GMTIME ) || defined( HAVE_GMTIME_R ) || defined( WINAPI ) */
 
 /* Initializes the process status information
  * Returns 1 if successful or -1 on error
@@ -366,7 +366,12 @@ int process_status_initialize(
 		 "%s: unable to clear process status.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *process_status );
+
+		*process_status = NULL;
+
+		return( -1 );
 	}
 	( *process_status )->status_process_string    = status_process_string;
 	( *process_status )->status_update_string     = status_update_string;
@@ -676,7 +681,7 @@ int process_status_stop(
 	system_character_t time_string[ 32 ];
 
 	const system_character_t *status_string = _SYSTEM_STRING( "" );
-	static char *function                   = "process_status_start";
+	static char *function                   = "process_status_stop";
 	time_t seconds_total                    = 0;
 
 	if( process_status == NULL )
@@ -752,26 +757,26 @@ int process_status_stop(
 			seconds_total = process_status->last_timestamp - process_status->start_timestamp;
 
 			fprintf(
-			process_status->output_stream,
-			"%" PRIs_SYSTEM ":",
-			process_status->status_summary_string );
+			 process_status->output_stream,
+			 "%" PRIs_SYSTEM ":",
+			 process_status->status_summary_string );
 
 			process_status_bytes_fprint(
-			process_status->output_stream,
-			bytes_total );
+			 process_status->output_stream,
+			 bytes_total );
 
 			process_status_timestamp_fprint(
-			process_status->output_stream,
-			seconds_total );
+			 process_status->output_stream,
+			 seconds_total );
 
 			process_status_bytes_per_second_fprint(
-			process_status->output_stream,
-			bytes_total,
-			seconds_total );
+			 process_status->output_stream,
+			 bytes_total,
+			 seconds_total );
 
 			fprintf(
-			process_status->output_stream,
-			".\n" );
+			 process_status->output_stream,
+			 ".\n" );
 		}
 	}
 	return( 1 );

@@ -200,9 +200,6 @@ typedef size_t yy_size_t;
 typedef struct yy_buffer_state* YY_BUFFER_STATE;
 
 extern \
-int libodraw_cue_scanner_suppress_error;
-
-extern \
 int libodraw_cue_scanner_lex_destroy(
      void );
 
@@ -1015,22 +1012,10 @@ cue_original_media_type
 	;
 
 cue_remark
-	: cue_remark_start error CUE_END_OF_LINE
+	: CUE_REMARK CUE_END_OF_LINE
 	{
 		libodraw_cue_parser_rule_print(
 		 "cue_remark" );
-
-		libodraw_cue_scanner_suppress_error = 0;
-	}
-	;
-
-cue_remark_start
-	: CUE_REMARK
-	{
-		/* The build-in rule error will gobble up all the tokens until the end-of-line
-		 * because these are no syntax errors suppress the error output
-		 */
-		libodraw_cue_scanner_suppress_error = 1;
 	}
 	;
 

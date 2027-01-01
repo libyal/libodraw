@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [cue_parser data_file data_file_descriptor error io_handle notify sector_range support track_value])
+  [cue_parser data_file data_file_descriptor debug error io_handle notify sector_range support track_value])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],

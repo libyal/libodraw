@@ -145,7 +145,7 @@ int info_handle_initialize(
 		return( -1 );
 	}
 	*info_handle = memory_allocate_structure(
-			info_handle_t );
+	                info_handle_t );
 
 	if( *info_handle == NULL )
 	{
@@ -170,7 +170,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libodraw_handle_initialize(
 	     &( ( *info_handle )->input_handle ),
@@ -607,8 +612,8 @@ on_error:
 	if( data_file != NULL )
 	{
 		libodraw_data_file_free(
-	         &data_file,
-	         error );
+		 &data_file,
+		 NULL );
 	}
 	return( -1 );
 }

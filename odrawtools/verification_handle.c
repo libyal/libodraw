@@ -121,8 +121,9 @@ int verification_handle_initialize(
 
 		goto on_error;
 	}
-#ifdef TODO
-	/* TODO: have application determine limit value and set to value - 4 */
+#if defined( TODO )
+	/* TODO: have application determine limit value and set to value - 4
+	 */
 	if( libodraw_handle_set_maximum_number_of_open_handles(
 	     ( *verification_handle )->input_handle,
 	     1000,
@@ -141,7 +142,7 @@ int verification_handle_initialize(
 	if( calculate_md5 != 0 )
 	{
 		( *verification_handle )->calculated_md5_hash_string = system_string_allocate(
-									33 );
+		                                                        33 );
 
 		if( ( *verification_handle )->calculated_md5_hash_string == NULL )
 		{
@@ -518,9 +519,9 @@ ssize_t verification_handle_read_buffer(
 		return( -1 );
 	}
 	read_count = libodraw_handle_read_buffer(
-                      verification_handle->input_handle,
-                      storage_media_buffer->raw_buffer,
-                      read_size,
+	              verification_handle->input_handle,
+	              storage_media_buffer->raw_buffer,
+	              read_size,
 	              error );
 
 	if( read_count == -1 )
@@ -1075,7 +1076,7 @@ int verification_handle_verify_input(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			"%s: unable to read data.",
+			 "%s: unable to read data.",
 			 function );
 
 			goto on_error;
@@ -1102,7 +1103,7 @@ int verification_handle_verify_input(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			"%s: unable to prepare buffer after read.",
+			 "%s: unable to prepare buffer after read.",
 			 function );
 
 			goto on_error;
@@ -1169,7 +1170,7 @@ int verification_handle_verify_input(
 		{
 			break;
 		}
-  	}
+	}
 	if( storage_media_buffer_free(
 	     &storage_media_buffer,
 	     error ) != 1 )
@@ -1266,7 +1267,8 @@ int verification_handle_verify_input(
 			}
 		}
 	}
-/* TODO use the information file to retrieve the stored hashes */
+	/* TODO use the information file to retrieve the stored hashes
+	 */
 	return( 1 );
 
 on_error:

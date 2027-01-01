@@ -396,7 +396,7 @@ int libodraw_handle_get_bytes_per_sector(
      uint32_t *bytes_per_sector,
      libodraw_error_t **error );
 
-#ifdef TODO
+#if defined( TODO )
 
 /* Sets the number of bytes per sector
  * Returns 1 if successful or -1 on error
@@ -407,7 +407,7 @@ int libodraw_handle_set_bytes_per_sector(
      uint32_t bytes_per_sector,
      libodraw_error_t **error );
 
-#endif /* TODO */
+#endif /* defined( TODO ) */
 
 /* Retrieves the number of sectors
  * Returns 1 if successful or -1 on error

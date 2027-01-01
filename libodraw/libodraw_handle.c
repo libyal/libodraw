@@ -32,8 +32,8 @@
 #include "libodraw_data_file_descriptor.h"
 #include "libodraw_debug.h"
 #include "libodraw_definitions.h"
-#include "libodraw_io_handle.h"
 #include "libodraw_handle.h"
+#include "libodraw_io_handle.h"
 #include "libodraw_libbfio.h"
 #include "libodraw_libcdata.h"
 #include "libodraw_libcerror.h"
@@ -688,7 +688,8 @@ int libodraw_handle_open_wide(
 	filename_length = wide_string_length(
 	                   filename );
 
-/* TODO does this work for UTF-16 ? */
+	/* TODO does this work for UTF-16 ?
+	 */
 	basename_end = wide_string_search_character_reverse(
 	                filename,
 	                (wint_t) LIBCPATH_SEPARATOR,
@@ -938,7 +939,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -1086,7 +1087,7 @@ int libodraw_handle_open_data_files(
 			data_file_name_start = narrow_string_search_character_reverse(
 			                        data_file_descriptor->name,
 			                        (int) LIBCPATH_SEPARATOR,
-		        	                data_file_descriptor->name_size );
+			                        data_file_descriptor->name_size );
 #endif
 		}
 		if( data_file_name_start != NULL )
@@ -1095,7 +1096,8 @@ int libodraw_handle_open_data_files(
 			 */
 			data_file_name_start++;
 
-/* TODO does this work for UTF-16 ? */
+			/* TODO does this work for UTF-16 ?
+			 */
 			data_file_name_size = (size_t) ( data_file_name_start - data_file_descriptor->name );
 		}
 		else
@@ -1143,16 +1145,16 @@ int libodraw_handle_open_data_files(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libodraw_handle_open_data_file_wide(
-			  internal_handle,
-			  data_file_descriptor_index,
-			  data_file_location,
-			  error );
+		          internal_handle,
+		          data_file_descriptor_index,
+		          data_file_location,
+		          error );
 #else
 		result = libodraw_handle_open_data_file(
-			  internal_handle,
-			  data_file_descriptor_index,
-			  data_file_location,
-			  error );
+		          internal_handle,
+		          data_file_descriptor_index,
+		          data_file_location,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1713,7 +1715,8 @@ int libodraw_handle_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_handle->toc_file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -2271,7 +2274,8 @@ ssize_t libodraw_handle_read_buffer(
 
 			return( -1 );
 		}
-		/* TODO currently assumes that current track start sector is always relative to the start of the media */
+		/* TODO currently assumes that current track start sector is always relative to the start of the media
+		 */
 		if( ( current_sector >= track_value->start_sector )
 		 && ( current_sector < track_value->end_sector ) )
 		{
@@ -2355,17 +2359,18 @@ ssize_t libodraw_handle_read_buffer(
 
 				return( -1 );
 			}
-			/* TODO currently assumes that current run-out start sector is always relative to the start of the media */
+			/* TODO currently assumes that current run-out start sector is always relative to the start of the media
+			 */
 			if( ( current_sector >= sector_range->start_sector )
 			 && ( current_sector < sector_range->end_sector ) )
 			{
 				in_known_range = 1;
 
 				read_count = libodraw_handle_read_buffer_from_run_out(
-					      internal_handle,
-					      (uint8_t *) &( ( (uint8_t *) buffer )[ buffer_offset ] ),
-					      buffer_size - buffer_offset,
-					      error );
+				              internal_handle,
+				              (uint8_t *) &( ( (uint8_t *) buffer )[ buffer_offset ] ),
+				              buffer_size - buffer_offset,
+				              error );
 
 				if( read_count == -1 )
 				{
@@ -2440,17 +2445,18 @@ ssize_t libodraw_handle_read_buffer(
 
 				return( -1 );
 			}
-			/* TODO currently assumes that current lead-out start sector is always relative to the start of the media */
+			/* TODO currently assumes that current lead-out start sector is always relative to the start of the media
+			 */
 			if( ( current_sector >= sector_range->start_sector )
 			 && ( current_sector < sector_range->end_sector ) )
 			{
 				in_known_range = 1;
 
 				read_count = libodraw_handle_read_buffer_from_lead_out(
-					      internal_handle,
-					      (uint8_t *) &( ( (uint8_t *) buffer )[ buffer_offset ] ),
-					      buffer_size - buffer_offset,
-					      error );
+				              internal_handle,
+				              (uint8_t *) &( ( (uint8_t *) buffer )[ buffer_offset ] ),
+				              buffer_size - buffer_offset,
+				              error );
 
 				if( read_count == -1 )
 				{
@@ -2651,7 +2657,8 @@ ssize_t libodraw_handle_read_buffer_from_run_out(
 
 		return( -1 );
 	}
-	/* TODO currently assumes that current run-out start sector is always relative to the start of the media */
+	/* TODO currently assumes that current run-out start sector is always relative to the start of the media
+	 */
 	if( ( current_sector < sector_range->start_sector )
 	 || ( current_sector >= sector_range->end_sector ) )
 	{
@@ -2818,7 +2825,8 @@ ssize_t libodraw_handle_read_buffer_from_run_out(
 
 		if( track_value->bytes_per_sector != internal_handle->io_handle->bytes_per_sector )
 		{
-/* TODO use sector data cache ? */
+			/* TODO use sector data cache ?
+			 */
 			sector_data = (uint8_t *) memory_allocate(
 			                           sizeof( uint8_t ) * read_size );
 
@@ -2865,11 +2873,11 @@ ssize_t libodraw_handle_read_buffer_from_run_out(
 			goto on_error;
 		}
 		read_count = libbfio_pool_read_buffer(
-			      internal_handle->data_file_io_pool,
-			      track_value->data_file_index,
-			      read_buffer,
-			      read_size,
-			      error );
+		              internal_handle->data_file_io_pool,
+		              track_value->data_file_index,
+		              read_buffer,
+		              read_size,
+		              error );
 
 		if( read_count != (ssize_t) read_size )
 		{
@@ -2886,16 +2894,16 @@ ssize_t libodraw_handle_read_buffer_from_run_out(
 		if( track_value->bytes_per_sector != internal_handle->io_handle->bytes_per_sector )
 		{
 			read_count = libodraw_io_handle_copy_sector_data_to_buffer(
-				      internal_handle->io_handle,
-				      sector_data,
-				      read_size,
+			              internal_handle->io_handle,
+			              sector_data,
+			              read_size,
 			              track_value->bytes_per_sector,
-				      LIBODRAW_TRACK_TYPE_UNKNOWN,
-				      buffer,
-				      buffer_size,
-				      (uint32_t) current_sector,
-				      (uint32_t) current_sector_offset,
-				      error );
+			              LIBODRAW_TRACK_TYPE_UNKNOWN,
+			              buffer,
+			              buffer_size,
+			              (uint32_t) current_sector,
+			              (uint32_t) current_sector_offset,
+			              error );
 
 			if( read_count < 0 )
 			{
@@ -3024,7 +3032,8 @@ ssize_t libodraw_handle_read_buffer_from_lead_out(
 
 		return( -1 );
 	}
-	/* TODO currently assumes that current lead-out start sector is always relative to the start of the media */
+	/* TODO currently assumes that current lead-out start sector is always relative to the start of the media
+	 */
 	if( ( current_sector < sector_range->start_sector )
 	 || ( current_sector >= sector_range->end_sector ) )
 	{
@@ -3191,7 +3200,8 @@ ssize_t libodraw_handle_read_buffer_from_lead_out(
 
 		if( track_value->bytes_per_sector != internal_handle->io_handle->bytes_per_sector )
 		{
-/* TODO use sector data cache ? */
+			/* TODO use sector data cache ?
+			 */
 			sector_data = (uint8_t *) memory_allocate(
 			                           sizeof( uint8_t ) * read_size );
 
@@ -3238,11 +3248,11 @@ ssize_t libodraw_handle_read_buffer_from_lead_out(
 			goto on_error;
 		}
 		read_count = libbfio_pool_read_buffer(
-			      internal_handle->data_file_io_pool,
-			      track_value->data_file_index,
-			      read_buffer,
-			      read_size,
-			      error );
+		              internal_handle->data_file_io_pool,
+		              track_value->data_file_index,
+		              read_buffer,
+		              read_size,
+		              error );
 
 		if( read_count != (ssize_t) read_size )
 		{
@@ -3259,16 +3269,16 @@ ssize_t libodraw_handle_read_buffer_from_lead_out(
 		if( track_value->bytes_per_sector != internal_handle->io_handle->bytes_per_sector )
 		{
 			read_count = libodraw_io_handle_copy_sector_data_to_buffer(
-				      internal_handle->io_handle,
-				      sector_data,
-				      read_size,
+			              internal_handle->io_handle,
+			              sector_data,
+			              read_size,
 			              track_value->bytes_per_sector,
-				      LIBODRAW_TRACK_TYPE_UNKNOWN,
-				      buffer,
-				      buffer_size,
-				      (uint32_t) current_sector,
-				      (uint32_t) current_sector_offset,
-				      error );
+			              LIBODRAW_TRACK_TYPE_UNKNOWN,
+			              buffer,
+			              buffer_size,
+			              (uint32_t) current_sector,
+			              (uint32_t) current_sector_offset,
+			              error );
 
 			if( read_count < 0 )
 			{
@@ -3497,7 +3507,8 @@ ssize_t libodraw_handle_read_buffer_from_unspecified_sector(
 
 		if( track_value->bytes_per_sector != internal_handle->io_handle->bytes_per_sector )
 		{
-/* TODO use sector data cache ? */
+			/* TODO use sector data cache ?
+			 */
 			sector_data = (uint8_t *) memory_allocate(
 			                           sizeof( uint8_t ) * read_size );
 
@@ -3544,11 +3555,11 @@ ssize_t libodraw_handle_read_buffer_from_unspecified_sector(
 			goto on_error;
 		}
 		read_count = libbfio_pool_read_buffer(
-			      internal_handle->data_file_io_pool,
-			      track_value->data_file_index,
-			      read_buffer,
-			      read_size,
-			      error );
+		              internal_handle->data_file_io_pool,
+		              track_value->data_file_index,
+		              read_buffer,
+		              read_size,
+		              error );
 
 		if( read_count != (ssize_t) read_size )
 		{
@@ -3565,16 +3576,16 @@ ssize_t libodraw_handle_read_buffer_from_unspecified_sector(
 		if( track_value->bytes_per_sector != internal_handle->io_handle->bytes_per_sector )
 		{
 			read_count = libodraw_io_handle_copy_sector_data_to_buffer(
-				      internal_handle->io_handle,
-				      sector_data,
-				      read_size,
+			              internal_handle->io_handle,
+			              sector_data,
+			              read_size,
 			              track_value->bytes_per_sector,
-				      LIBODRAW_TRACK_TYPE_UNKNOWN,
-				      buffer,
-				      buffer_size,
-				      (uint32_t) current_sector,
-				      (uint32_t) current_sector_offset,
-				      error );
+			              LIBODRAW_TRACK_TYPE_UNKNOWN,
+			              buffer,
+			              buffer_size,
+			              (uint32_t) current_sector,
+			              (uint32_t) current_sector_offset,
+			              error );
 
 			if( read_count < 0 )
 			{
@@ -3699,7 +3710,8 @@ ssize_t libodraw_handle_read_buffer_from_track(
 
 		return( -1 );
 	}
-	/* TODO currently assumes that current track start sector is always relative to the start of the media */
+	/* TODO currently assumes that current track start sector is always relative to the start of the media
+	 */
 	if( ( current_sector < track_value->start_sector )
 	 || ( current_sector >= track_value->end_sector ) )
 	{
@@ -3757,7 +3769,8 @@ ssize_t libodraw_handle_read_buffer_from_track(
 
 	if( track_value->bytes_per_sector != internal_handle->io_handle->bytes_per_sector )
 	{
-/* TODO handle more track types */
+		/* TODO handle more track types
+		 */
 		if( ( track_value->type != LIBODRAW_TRACK_TYPE_AUDIO )
 		 && ( track_value->type != LIBODRAW_TRACK_TYPE_MODE1_2048 )
 		 && ( track_value->type != LIBODRAW_TRACK_TYPE_MODE1_2352 )
@@ -3774,7 +3787,8 @@ ssize_t libodraw_handle_read_buffer_from_track(
 
 			goto on_error;
 		}
-/* TODO use sector data cache ? */
+		/* TODO use sector data cache ?
+		 */
 		sector_data = (uint8_t *) memory_allocate(
 		                           sizeof( uint8_t ) * read_size );
 
@@ -3821,11 +3835,11 @@ ssize_t libodraw_handle_read_buffer_from_track(
 		goto on_error;
 	}
 	read_count = libbfio_pool_read_buffer(
-		      internal_handle->data_file_io_pool,
-		      track_value->data_file_index,
-		      read_buffer,
-		      read_size,
-		      error );
+	              internal_handle->data_file_io_pool,
+	              track_value->data_file_index,
+	              read_buffer,
+	              read_size,
+	              error );
 
 	if( read_count != (ssize_t) read_size )
 	{
@@ -3849,7 +3863,7 @@ ssize_t libodraw_handle_read_buffer_from_track(
 		              track_value->type,
 		              buffer,
 		              buffer_size,
-			      (uint32_t) current_sector,
+		              (uint32_t) current_sector,
 		              (uint32_t) current_sector_offset,
 		              error );
 
@@ -5103,7 +5117,8 @@ int libodraw_internal_handle_set_basename(
 	}
 #else
 	internal_handle->basename_size = basename_length + 1;
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	internal_handle->basename = system_string_allocate(
 	                             internal_handle->basename_size );
 
@@ -5302,6 +5317,7 @@ int libodraw_internal_handle_get_basename_size_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 
@@ -5400,6 +5416,7 @@ int libodraw_internal_handle_get_basename_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	if( basename_size < wide_basename_size )
 	{
 		libcerror_error_set(
@@ -5482,6 +5499,7 @@ int libodraw_internal_handle_get_basename_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 
@@ -5583,6 +5601,7 @@ int libodraw_internal_handle_set_basename_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	internal_handle->basename = system_string_allocate(
 	                             internal_handle->basename_size );
 
@@ -5680,6 +5699,7 @@ int libodraw_internal_handle_set_basename_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 
@@ -5888,7 +5908,8 @@ int libodraw_handle_set_media_values(
 	}
 	if( internal_handle->media_size == 0 )
 	{
-/* TODO currently assumes that last track start sector is always relative to the start of the media */
+		/* TODO currently assumes that last track start sector is always relative to the start of the media
+		 */
 		if( number_of_file_io_handles > 1 )
 		{
 			internal_handle->media_size = track_value->start_sector * track_value->bytes_per_sector;
@@ -5979,7 +6000,8 @@ int libodraw_handle_set_media_values(
 		}
 		if( sector_range->number_of_sectors == 0 )
 		{
-/* TODO currently assumes that last session is not followed by a lead-out */
+			/* TODO currently assumes that last session is not followed by a lead-out
+			 */
 			number_of_sectors = internal_handle->number_of_sectors - sector_range->start_sector;
 
 			if( number_of_sectors > (uint64_t) UINT32_MAX )
@@ -6584,7 +6606,8 @@ int libodraw_handle_set_bytes_per_sector(
 
 		return( -1 );
 	}
-/* TODO add support for 2352 */
+	/* TODO add support for 2352
+	 */
 	if( bytes_per_sector != 2048 )
 	{
 		libcerror_error_set(

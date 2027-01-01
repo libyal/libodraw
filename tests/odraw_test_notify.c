@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "odraw_test_function_hooks.h"
 #include "odraw_test_libcerror.h"
 #include "odraw_test_libodraw.h"
 #include "odraw_test_macros.h"
@@ -70,9 +71,60 @@ int odraw_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( ODRAW_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	result = libodraw_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	odraw_test_fclose_attempts_before_fail = 0;
+
+	result = libodraw_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( odraw_test_fclose_attempts_before_fail != -1 )
+	{
+		odraw_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libodraw_notify_stream_close(
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( ODRAW_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -175,9 +227,59 @@ int odraw_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( ODRAW_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	result = libodraw_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	odraw_test_fclose_attempts_before_fail = 0;
+
+	result = libodraw_notify_stream_close(
+	          &error );
+
+	if( odraw_test_fclose_attempts_before_fail != -1 )
+	{
+		odraw_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libodraw_notify_stream_close(
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( ODRAW_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

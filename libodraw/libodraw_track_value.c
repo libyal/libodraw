@@ -60,7 +60,7 @@ int libodraw_track_value_initialize(
 		return( -1 );
 	}
 	*track_value = memory_allocate_structure(
-			libodraw_track_value_t );
+	                libodraw_track_value_t );
 
 	if( *track_value == NULL )
 	{
@@ -85,7 +85,12 @@ int libodraw_track_value_initialize(
 		 "%s: unable to clear track value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *track_value );
+
+		*track_value = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

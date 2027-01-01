@@ -89,7 +89,12 @@ int libodraw_data_file_descriptor_initialize(
 		 "%s: unable to clear data file descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_file_descriptor );
+
+		*data_file_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -529,7 +534,8 @@ int libodraw_data_file_descriptor_set_name(
 	}
 #else
 	data_file_descriptor->name_size = name_length + 1;
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	data_file_descriptor->name = system_string_allocate(
 	                              data_file_descriptor->name_size );
 
@@ -735,6 +741,7 @@ int libodraw_data_file_descriptor_get_name_size_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 
@@ -840,6 +847,7 @@ int libodraw_data_file_descriptor_get_name_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	if( name_size < wide_name_size )
 	{
 		libcerror_error_set(
@@ -922,6 +930,7 @@ int libodraw_data_file_descriptor_get_name_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 
@@ -1023,6 +1032,7 @@ int libodraw_data_file_descriptor_set_name_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	data_file_descriptor->name = system_string_allocate(
 	                              data_file_descriptor->name_size );
 
@@ -1120,6 +1130,7 @@ int libodraw_data_file_descriptor_set_name_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 

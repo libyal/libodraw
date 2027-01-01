@@ -30,6 +30,7 @@
 #endif
 
 #include "odraw_test_libcerror.h"
+#include "odraw_test_libclocale.h"
 #include "odraw_test_libodraw.h"
 #include "odraw_test_macros.h"
 #include "odraw_test_memory.h"
@@ -555,9 +556,10 @@ on_error:
 int odraw_test_data_file_descriptor_get_name(
      void )
 {
+	char buffer[ 32 ];
+
 	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	char buffer[ 32 ]                                     = { 0 };
 	int result                                            = 0;
 
 	/* Initialize test
@@ -627,17 +629,110 @@ int odraw_test_data_file_descriptor_get_name(
 	 result,
 	 1 );
 
+	result = narrow_string_compare(
+	          buffer,
+	          "data.wav",
+	          9 );
+
 	ODRAW_TEST_ASSERT_EQUAL_INT(
-	 "narrow_string_compare",
-	 narrow_string_compare(
-	  buffer,
-	  "data.wav",
-	  9 ),
+	 "result",
+	 result,
 	 0 );
 
 	ODRAW_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test replacing existing name
+	 */
+	result = libodraw_data_file_descriptor_set_name(
+	          data_file_descriptor,
+	          "other.bin",
+	          9,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_ODRAW_TEST_MEMORY )
+
+	odraw_test_malloc_attempts_before_fail = 0;
+
+	result = libodraw_data_file_descriptor_set_name(
+	          data_file_descriptor,
+	          "data.wav",
+	          8,
+	          &error );
+
+	if( odraw_test_malloc_attempts_before_fail != -1 )
+	{
+		odraw_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#if defined( OPTIMIZATION_DISABLED )
+	odraw_test_memcpy_attempts_before_fail = 0;
+
+	result = libodraw_data_file_descriptor_set_name(
+	          data_file_descriptor,
+	          "data.wav",
+	          8,
+	          &error );
+
+	if( odraw_test_memcpy_attempts_before_fail != -1 )
+	{
+		odraw_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+	result = libodraw_data_file_descriptor_set_name(
+	          data_file_descriptor,
+	          "data.wav",
+	          8,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_ODRAW_TEST_MEMORY ) */
 
 	/* Test error cases
 	 */
@@ -1016,9 +1111,10 @@ on_error:
 int odraw_test_data_file_descriptor_get_name_wide(
      void )
 {
+	wchar_t buffer[ 16 ];
+
 	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	wchar_t buffer[ 16 ]                                  = { 0 };
 	int result                                            = 0;
 
 	/* Initialize test
@@ -1088,17 +1184,129 @@ int odraw_test_data_file_descriptor_get_name_wide(
 	 result,
 	 1 );
 
+	result = wide_string_compare(
+	          buffer,
+	          L"data.wav",
+	          9 );
+
 	ODRAW_TEST_ASSERT_EQUAL_INT(
-	 "wide_string_compare",
-	 wide_string_compare(
-	  buffer,
-	  L"data.wav",
-	  9 ),
+	 "result",
+	 result,
 	 0 );
 
 	ODRAW_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test replacing existing name wide and non-UTF8 codepage conversion paths
+	 */
+	result = libodraw_data_file_descriptor_set_name_wide(
+	          data_file_descriptor,
+	          L"other.bin",
+	          9,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	libclocale_codepage = LIBCLOCALE_CODEPAGE_WINDOWS_1252;
+
+	result = libodraw_data_file_descriptor_set_name_wide(
+	          data_file_descriptor,
+	          L"cp1252.bin",
+	          10,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_data_file_descriptor_get_name_size_wide(
+	          data_file_descriptor,
+	          &( data_file_descriptor->name_size ),
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libodraw_data_file_descriptor_get_name_wide(
+	          data_file_descriptor,
+	          buffer,
+	          16,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	libclocale_codepage = 0;
+
+#if defined( HAVE_ODRAW_TEST_MEMORY )
+
+	odraw_test_malloc_attempts_before_fail = 0;
+
+	result = libodraw_data_file_descriptor_set_name_wide(
+	          data_file_descriptor,
+	          L"data.wav",
+	          8,
+	          &error );
+
+	if( odraw_test_malloc_attempts_before_fail != -1 )
+	{
+		odraw_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		ODRAW_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	result = libodraw_data_file_descriptor_set_name_wide(
+	          data_file_descriptor,
+	          L"data.wav",
+	          8,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_ODRAW_TEST_MEMORY ) */
 
 	/* Test error cases
 	 */

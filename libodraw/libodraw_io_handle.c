@@ -23,8 +23,8 @@
 #include <memory.h>
 #include <types.h>
 
-#include "libodraw_definitions.h"
 #include "libodraw_codepage.h"
+#include "libodraw_definitions.h"
 #include "libodraw_io_handle.h"
 #include "libodraw_libcerror.h"
 #include "libodraw_libcnotify.h"
@@ -98,7 +98,12 @@ int libodraw_io_handle_initialize(
 		 "%s: unable to clear file.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	( *io_handle )->bytes_per_sector = 2048;
 	( *io_handle )->ascii_codepage   = LIBODRAW_CODEPAGE_WINDOWS_1252;
@@ -300,7 +305,7 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: sector: %" PRIu32 " header:\n",
+					 "%s: sector: %" PRIu32 " header:\n",
 					 function,
 					 sector_index );
 					libcnotify_print_data(
@@ -327,7 +332,7 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: sector: %" PRIu32 " synchronization data:\n",
+					 "%s: sector: %" PRIu32 " synchronization data:\n",
 					 function,
 					 sector_index );
 					libcnotify_print_data(
@@ -351,7 +356,7 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-				 	 "%s: sector: %" PRIu32 " MSF\t\t: %02" PRIu8 ":%02" PRIu8 ":%02" PRIu8 " (%" PRIu32 ")\n",
+					 "%s: sector: %" PRIu32 " MSF\t\t: %02" PRIu8 ":%02" PRIu8 ":%02" PRIu8 " (%" PRIu32 ")\n",
 					 function,
 					 sector_index,
 					 sector_data[ sector_data_offset ],
@@ -360,7 +365,7 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 					 sector_lba );
 
 					libcnotify_printf(
-				 	 "%s: sector: %" PRIu32 " mode bits\t: 0x%02" PRIx8 "\n",
+					 "%s: sector: %" PRIu32 " mode bits\t: 0x%02" PRIx8 "\n",
 					 function,
 					 sector_index,
 					 sector_data[ sector_data_offset + 3 ] );
@@ -463,7 +468,8 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 		{
 			if( sector_offset == 0 )
 			{
-/* TODO what about run-out and lead-out data (have argument indicate non-track data) */
+				/* TODO what about run-out and lead-out data (have argument indicate non-track data)
+				 */
 				if( ( io_handle->mode == 1 )
 				 || ( io_handle->mode == 2 ) )
 				{
@@ -493,7 +499,8 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 					{
 						break;
 					}
-/* TODO set MSF requires current sector */
+					/* TODO set MSF requires current sector
+					 */
 					buffer[ buffer_offset++ ] = 0;
 
 					if( buffer_offset >= buffer_size )
@@ -516,7 +523,7 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 					{
 						buffer[ buffer_offset++ ] = 1;
 					}
-					else if ( io_handle->mode == 2 )
+					else if( io_handle->mode == 2 )
 					{
 						buffer[ buffer_offset++ ] = 2;
 					}
@@ -556,7 +563,8 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 				}
 				if( io_handle->mode == 2 )
 				{
-/* TODO what about XA sub-header */
+					/* TODO what about XA sub-header
+					 */
 				}
 			}
 		}
@@ -636,22 +644,27 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 		{
 			if( track_type == LIBODRAW_TRACK_TYPE_MODE1_2352 )
 			{
-/* TODO calculate checksum, what about read errors ?*/
+				/* TODO calculate checksum, what about read errors ?
+				 */
 				sector_data_offset += 4;
 
-/* TODO check padding */
+				/* TODO check padding
+				 */
 				sector_data_offset += 8;
 
-/* TODO check ECC data if necessary, what about read errors ? */
+				/* TODO check ECC data if necessary, what about read errors ?
+				 */
 				sector_data_offset += 276;
 			}
 			else if( ( track_type == LIBODRAW_TRACK_TYPE_MODE2_2336 )
 			      || ( track_type == LIBODRAW_TRACK_TYPE_MODE2_2352 ) )
 			{
-/* TODO calculate checksum, what about read errors ?*/
+				/* TODO calculate checksum, what about read errors ?
+				 */
 				sector_data_offset += 4;
 
-/* TODO check ECC data if necessary, what about read errors ? */
+				/* TODO check ECC data if necessary, what about read errors ?
+				 */
 				sector_data_offset += 276;
 			}
 			else if( bytes_per_sector == 2352 )
@@ -661,7 +674,8 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 		}
 		else if( io_handle->bytes_per_sector == 2352 )
 		{
-/* TODO what about run-out and lead-out data (have argument indicate non-track data) */
+			/* TODO what about run-out and lead-out data (have argument indicate non-track data)
+			 */
 			if( ( io_handle->mode == 1 )
 			 || ( io_handle->mode == 2 ) )
 			{
@@ -671,7 +685,8 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 				{
 					read_size = buffer_size - buffer_offset;
 				}
-/* TODO determine missing data instead of 0 fill */
+				/* TODO determine missing data instead of 0 fill
+				 */
 				if( memory_set(
 				     &( buffer[ buffer_offset ] ),
 				     0,
@@ -731,7 +746,8 @@ ssize_t libodraw_io_handle_copy_sector_data_to_buffer(
 				{
 					read_size = buffer_size - buffer_offset;
 				}
-/* TODO determine missing data instead of 0 fill */
+				/* TODO determine missing data instead of 0 fill
+				 */
 				if( memory_set(
 				     &( buffer[ buffer_offset ] ),
 				     0,

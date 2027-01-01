@@ -113,7 +113,10 @@ int libodraw_data_file_initialize(
 		 "%s: unable to clear data file.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_data_file );
+
+		return( -1 );
 	}
 	internal_data_file->internal_handle      = internal_handle;
 	internal_data_file->data_file_descriptor = data_file_descriptor;
@@ -495,7 +498,7 @@ int libodraw_data_file_set_filename_wide(
 	return( 1 );
 }
 
-#endif
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
 /* Retrieves the file type
  * Returns 1 if successful or -1 on error

@@ -58,7 +58,7 @@ void odrawverify_signal_handler(
       odrawtools_signal_t signal ODRAWTOOLS_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
-	static char *function   = "odrawverify_signal_handler";
+	static char *function    = "odrawverify_signal_handler";
 
 	ODRAWTOOLS_UNREFERENCED_PARAMETER( signal )
 
@@ -145,7 +145,7 @@ int main( int argc, char * const argv[] )
 	 1 );
 
 	if( libclocale_initialize(
-             "odrawtools",
+	     "odrawtools",
 	     &error ) != 1 )
 	{
 		fprintf(
@@ -290,9 +290,9 @@ int main( int argc, char * const argv[] )
 	if( option_process_buffer_size != NULL )
 	{
 		result = verification_handle_set_process_buffer_size(
-			  odrawverify_verification_handle,
-			  option_process_buffer_size,
-			  &error );
+		          odrawverify_verification_handle,
+		          option_process_buffer_size,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -315,9 +315,9 @@ int main( int argc, char * const argv[] )
 	if( option_additional_digest_types != NULL )
 	{
 		result = verification_handle_set_additional_digest_types(
-			  odrawverify_verification_handle,
-			  option_additional_digest_types,
-			  &error );
+		          odrawverify_verification_handle,
+		          option_additional_digest_types,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -379,10 +379,10 @@ int main( int argc, char * const argv[] )
 		}
 	}
 	result = verification_handle_verify_input(
-		  odrawverify_verification_handle,
-		  print_status_information,
-		  log_handle,
-		  &error );
+	          odrawverify_verification_handle,
+	          print_status_information,
+	          log_handle,
+	          &error );
 
 	if( result != 1 )
 	{

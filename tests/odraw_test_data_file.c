@@ -261,11 +261,18 @@ on_error:
 int odraw_test_data_file_initialize(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_data_file_t *other_data_file                 = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	int result                                            = 0;
+
+#if defined( HAVE_ODRAW_TEST_MEMORY )
+	int number_of_malloc_fail_tests                       = 1;
+	int number_of_memset_fail_tests                       = 1;
+	int test_number                                       = 0;
+#endif
 
 	/* Test regular cases
 	 */
@@ -411,7 +418,7 @@ int odraw_test_data_file_initialize(
 	 &error );
 
 	result = libodraw_data_file_initialize(
-	          &data_file,
+	          &other_data_file,
 	          NULL,
 	          data_file_descriptor,
 	          &error );
@@ -429,7 +436,7 @@ int odraw_test_data_file_initialize(
 	 &error );
 
 	result = libodraw_data_file_initialize(
-	          &data_file,
+	          &other_data_file,
 	          (libodraw_internal_handle_t *) handle,
 	          NULL,
 	          &error );
@@ -445,6 +452,227 @@ int odraw_test_data_file_initialize(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_ODRAW_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		odraw_test_malloc_attempts_before_fail = test_number;
+
+		result = libodraw_data_file_initialize(
+		          &other_data_file,
+		          (libodraw_internal_handle_t *) handle,
+		          data_file_descriptor,
+		          &error );
+
+		if( odraw_test_malloc_attempts_before_fail != -1 )
+		{
+			odraw_test_malloc_attempts_before_fail = -1;
+
+			if( other_data_file != NULL )
+			{
+				libodraw_data_file_free(
+				 &other_data_file,
+				 NULL );
+			}
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			ODRAW_TEST_ASSERT_IS_NULL(
+			 "other_data_file",
+			 other_data_file );
+
+			ODRAW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		odraw_test_memset_attempts_before_fail = test_number;
+
+		result = libodraw_data_file_initialize(
+		          &other_data_file,
+		          (libodraw_internal_handle_t *) handle,
+		          data_file_descriptor,
+		          &error );
+
+		if( odraw_test_memset_attempts_before_fail != -1 )
+		{
+			odraw_test_memset_attempts_before_fail = -1;
+
+			if( other_data_file != NULL )
+			{
+				libodraw_data_file_free(
+				 &other_data_file,
+				 NULL );
+			}
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			ODRAW_TEST_ASSERT_IS_NULL(
+			 "other_data_file",
+			 other_data_file );
+
+			ODRAW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_ODRAW_TEST_MEMORY ) */
+
+	/* Test missing data file descriptor on getters and setters
+	 */
+	( (libodraw_internal_data_file_t *) data_file )->data_file_descriptor = NULL;
+
+	result = libodraw_data_file_get_type(
+	          data_file,
+	          (uint8_t *) &result,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_data_file_set_filename(
+	          data_file,
+	          "data.wav",
+	          8,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_data_file_get_filename_size(
+	          data_file,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_data_file_get_filename(
+	          data_file,
+	          NULL,
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = libodraw_data_file_set_filename_wide(
+	          data_file,
+	          L"data.wav",
+	          8,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_data_file_get_filename_size_wide(
+	          data_file,
+	          NULL,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_data_file_get_filename_wide(
+	          data_file,
+	          NULL,
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	( (libodraw_internal_data_file_t *) data_file )->data_file_descriptor = data_file_descriptor;
 
 	result = odraw_test_data_file_free_test_data(
 	          &handle,
@@ -492,12 +720,12 @@ on_error:
 int odraw_test_data_file_get_type(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	uint8_t type                              = 0;
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	uint8_t type                                          = 0;
+	int result                                            = 0;
 
 	/* Initialize test
 	 */
@@ -635,11 +863,11 @@ on_error:
 int odraw_test_data_file_set_filename(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	int result                                            = 0;
 
 	/* Initialize test
 	 */
@@ -774,11 +1002,11 @@ on_error:
 int odraw_test_data_file_set_filename_wide(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	int result                                            = 0;
 
 	/* Initialize test
 	 */
@@ -913,12 +1141,12 @@ on_error:
 int odraw_test_data_file_get_filename_size(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	size_t filename_size                      = 0;
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	size_t filename_size                                  = 0;
+	int result                                            = 0;
 
 	/* Initialize test
 	 */
@@ -1089,12 +1317,12 @@ on_error:
 int odraw_test_data_file_get_filename_size_wide(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	size_t filename_size                      = 0;
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	size_t filename_size                                  = 0;
+	int result                                            = 0;
 
 	/* Initialize test
 	 */
@@ -1265,12 +1493,13 @@ on_error:
 int odraw_test_data_file_get_filename(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	char buffer[ 32 ];
+
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	char buffer[ 32 ]                         = { 0 };
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	int result                                            = 0;
 
 	/* Initialize test
 	 */
@@ -1349,12 +1578,14 @@ int odraw_test_data_file_get_filename(
 	 result,
 	 1 );
 
+	result = narrow_string_compare(
+	          buffer,
+	          "data.wav",
+	          9 );
+
 	ODRAW_TEST_ASSERT_EQUAL_INT(
-	 "narrow_string_compare",
-	 narrow_string_compare(
-	  buffer,
-	  "data.wav",
-	  9 ),
+	 "result",
+	 result,
 	 0 );
 
 	ODRAW_TEST_ASSERT_IS_NULL(
@@ -1466,12 +1697,13 @@ on_error:
 int odraw_test_data_file_get_filename_wide(
      void )
 {
-	libcerror_error_t *error                  = NULL;
-	libodraw_handle_t *handle                 = NULL;
-	libodraw_data_file_t *data_file           = NULL;
+	wchar_t buffer[ 16 ];
+
+	libcerror_error_t *error                              = NULL;
 	libodraw_data_file_descriptor_t *data_file_descriptor = NULL;
-	wchar_t buffer[ 16 ]                      = { 0 };
-	int result                                = 0;
+	libodraw_data_file_t *data_file                       = NULL;
+	libodraw_handle_t *handle                             = NULL;
+	int result                                            = 0;
 
 	/* Initialize test
 	 */
@@ -1550,12 +1782,14 @@ int odraw_test_data_file_get_filename_wide(
 	 result,
 	 1 );
 
+	result = wide_string_compare(
+	          buffer,
+	          L"data.wav",
+	          9 );
+
 	ODRAW_TEST_ASSERT_EQUAL_INT(
-	 "wide_string_compare",
-	 wide_string_compare(
-	  buffer,
-	  L"data.wav",
-	  9 ),
+	 "result",
+	 result,
 	 0 );
 
 	ODRAW_TEST_ASSERT_IS_NULL(

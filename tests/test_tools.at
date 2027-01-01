@@ -280,6 +280,20 @@ m4_define([AT_SETUP],
 
 SETUP_HELPER_FUNCTIONS
 
+RUN_TEST_BINARIES(
+  [SKIP_TOOLS_TESTS],
+  [tools_byte_size_string tools_digest_hash tools_getopt tools_info_handle tools_log_handle tools_output tools_process_status tools_signal tools_storage_media_buffer tools_verification_handle])
+
+RUN_TEST_BINARIES_WITH_INPUT(
+  [SKIP_TOOLS_TESTS],
+  [tools_info_handle],
+  test_inputs_odrawinfo)
+
+RUN_TEST_BINARIES_WITH_INPUT(
+  [SKIP_TOOLS_TESTS],
+  [tools_verification_handle],
+  test_inputs_odrawverify)
+
 RUN_TEST_ODRAWTOOL_AND_COMPARE_STDOUT(
   [odrawinfo],
   [odrawinfo],
@@ -399,8 +413,44 @@ RUN_TEST_ODRAWTOOL_ONLY_STATUS(
   [0],
   test_inputs_odrawinfo)
 RUN_TEST_ODRAWTOOL_ONLY_STATUS(
+  [odrawinfo],
+  [odrawinfo],
+  [-i],
+  [0],
+  test_inputs_odrawinfo)
+RUN_TEST_ODRAWTOOL_ONLY_STATUS(
   [odrawverify],
   [odrawverify],
   [-v],
   [0],
+  test_inputs_odrawverify)
+RUN_TEST_ODRAWTOOL_ONLY_STATUS(
+  [odrawverify],
+  [odrawverify],
+  [-q -d sha1 -p 65536 -l odrawverify_test.log],
+  [0],
+  test_inputs_odrawverify)
+RUN_TEST_ODRAWTOOL_ONLY_STATUS(
+  [odrawverify],
+  [odrawverify],
+  [-q -d sha256],
+  [0],
+  test_inputs_odrawverify)
+RUN_TEST_ODRAWTOOL_ONLY_STATUS(
+  [odrawverify],
+  [odrawverify],
+  [-q -p 0],
+  [0],
+  test_inputs_odrawverify)
+RUN_TEST_ODRAWTOOL_ONLY_STATUS(
+  [odrawverify],
+  [odrawverify],
+  [-q -p invalid],
+  [1],
+  test_inputs_odrawverify)
+RUN_TEST_ODRAWTOOL_ONLY_STATUS(
+  [odrawverify],
+  [odrawverify],
+  [-q -l /nonexistent_odraw_dir_xyz/test.log],
+  [1],
   test_inputs_odrawverify)

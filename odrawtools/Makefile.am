@@ -46,8 +46,6 @@ odrawverify_SOURCES = \
 	byte_size_string.c byte_size_string.h \
 	digest_hash.c digest_hash.h \
 	log_handle.c log_handle.h \
-	process_status.c process_status.h \
-	odrawverify.c \
 	odrawtools_getopt.c odrawtools_getopt.h \
 	odrawtools_i18n.h \
 	odrawtools_libcerror.h \
@@ -61,6 +59,8 @@ odrawverify_SOURCES = \
 	odrawtools_signal.c odrawtools_signal.h \
 	odrawtools_system_split_string.h \
 	odrawtools_unused.h \
+	odrawverify.c \
+	process_status.c process_status.h \
 	storage_media_buffer.c storage_media_buffer.h \
 	verification_handle.c verification_handle.h
 

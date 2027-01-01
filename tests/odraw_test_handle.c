@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -32,12 +33,16 @@
 
 #include "odraw_test_functions.h"
 #include "odraw_test_getopt.h"
+#include "odraw_test_libbfio.h"
 #include "odraw_test_libcerror.h"
+#include "odraw_test_libclocale.h"
 #include "odraw_test_libodraw.h"
 #include "odraw_test_macros.h"
 #include "odraw_test_memory.h"
 
 #include "../libodraw/libodraw_handle.h"
+#include "../libodraw/libodraw_sector_range.h"
+#include "../libodraw/libodraw_track_value.h"
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER ) && SIZEOF_WCHAR_T != 2 && SIZEOF_WCHAR_T != 4
 #error Unsupported size of wchar_t
@@ -203,7 +208,7 @@ int odraw_test_handle_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_ODRAW_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 16;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -3562,12 +3567,12 @@ int odraw_test_handle_open_data_file_io_handle(
 {
 	char narrow_source[ 256 ];
 
-	libcerror_error_t *error                   = NULL;
+	libcerror_error_t *error                    = NULL;
 	libbfio_handle_t *file_io_handle            = NULL;
 	libodraw_handle_t *handle                   = NULL;
 	libodraw_handle_t *fresh_handle             = NULL;
 	libodraw_internal_handle_t *internal_handle = NULL;
-	int result                                   = 0;
+	int result                                  = 0;
 
 	/* Initialize test
 	 */
@@ -4844,8 +4849,8 @@ int odraw_test_internal_handle_get_basename(
 	char basename[ 256 ];
 
 	libcerror_error_t *error = NULL;
-	int basename_is_set       = 0;
-	int result                = 0;
+	int basename_is_set      = 0;
+	int result               = 0;
 
 	/* Test regular cases
 	 */
@@ -5077,8 +5082,8 @@ int odraw_test_internal_handle_get_basename_wide(
 	wchar_t basename[ 256 ];
 
 	libcerror_error_t *error = NULL;
-	int basename_is_set       = 0;
-	int result                = 0;
+	int basename_is_set      = 0;
+	int result               = 0;
 
 	/* Test regular cases
 	 */
@@ -6373,11 +6378,11 @@ on_error:
 int odraw_test_handle_get_session(
      void )
 {
-	libcerror_error_t *error                   = NULL;
-	libodraw_handle_t *handle                  = NULL;
-	uint64_t start_sector                      = 0;
-	uint64_t number_of_sectors                = 0;
-	int result                                 = 0;
+	libcerror_error_t *error   = NULL;
+	libodraw_handle_t *handle  = NULL;
+	uint64_t number_of_sectors = 0;
+	uint64_t start_sector      = 0;
+	int result                 = 0;
 
 	/* Initialize test
 	 */
@@ -6781,11 +6786,11 @@ on_error:
 int odraw_test_handle_get_lead_out(
      void )
 {
-	libcerror_error_t *error               = NULL;
-	libodraw_handle_t *handle              = NULL;
-	uint64_t start_sector                  = 0;
-	uint64_t number_of_sectors            = 0;
-	int result                             = 0;
+	libcerror_error_t *error   = NULL;
+	libodraw_handle_t *handle  = NULL;
+	uint64_t number_of_sectors = 0;
+	uint64_t start_sector      = 0;
+	int result                 = 0;
 
 	/* Initialize test
 	 */
@@ -7240,14 +7245,14 @@ on_error:
 int odraw_test_handle_get_track(
      void )
 {
-	libcerror_error_t *error               = NULL;
-	libodraw_handle_t *handle              = NULL;
-	uint64_t start_sector                  = 0;
-	uint64_t number_of_sectors            = 0;
-	uint8_t type                           = 0;
-	int data_file_index                    = 0;
-	uint64_t data_file_start_sector       = 0;
-	int result                             = 0;
+	libcerror_error_t *error        = NULL;
+	libodraw_handle_t *handle       = NULL;
+	uint64_t data_file_start_sector = 0;
+	uint64_t number_of_sectors      = 0;
+	uint64_t start_sector           = 0;
+	uint8_t type                    = 0;
+	int data_file_index             = 0;
+	int result                      = 0;
 
 	/* Initialize test
 	 */
@@ -7985,6 +7990,1888 @@ on_error:
 	return( 0 );
 }
 
+#if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
+
+/* Helper to append a run-out sector range to an internal handle
+ * Returns 1 if successful or -1 on error
+ */
+static int odraw_test_handle_append_run_out(
+            libodraw_internal_handle_t *internal_handle,
+            uint64_t start_sector,
+            uint64_t number_of_sectors,
+            libcerror_error_t **error )
+{
+	libodraw_sector_range_t *sector_range = NULL;
+	int entry_index                       = 0;
+
+	if( libodraw_sector_range_initialize(
+	     &sector_range,
+	     error ) != 1 )
+	{
+		return( -1 );
+	}
+	if( libodraw_sector_range_set(
+	     sector_range,
+	     start_sector,
+	     number_of_sectors,
+	     error ) != 1 )
+	{
+		libodraw_sector_range_free(
+		 &sector_range,
+		 NULL );
+
+		return( -1 );
+	}
+	if( libcdata_array_append_entry(
+	     internal_handle->run_outs_array,
+	     &entry_index,
+	     (intptr_t *) sector_range,
+	     error ) != 1 )
+	{
+		libodraw_sector_range_free(
+		 &sector_range,
+		 NULL );
+
+		return( -1 );
+	}
+	return( 1 );
+}
+
+/* Tests reading across synthetic track, run-out, lead-out, and unspecified ranges
+ * Returns 1 if successful or 0 if not
+ */
+int odraw_test_handle_read_synthetic_ranges(
+     void )
+{
+	uint8_t read_buffer[ 4096 ];
+	char narrow_basename[ 64 ];
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	wchar_t wide_basename[ 64 ];
+#endif
+
+	libbfio_handle_t *data_file0_io_handle      = NULL;
+	libbfio_handle_t *data_file1_io_handle      = NULL;
+	libbfio_handle_t *toc_file_io_handle        = NULL;
+	libbfio_pool_t *file_io_pool                = NULL;
+	libcerror_error_t *error                    = NULL;
+	libodraw_handle_t *handle                   = NULL;
+	libodraw_internal_handle_t *internal_handle = NULL;
+	libodraw_io_handle_t *saved_io_handle       = NULL;
+	libodraw_sector_range_t *sector_range       = NULL;
+	libodraw_track_value_t *track_value         = NULL;
+	uint8_t *file0_data                         = NULL;
+	uint8_t *file1_data                         = NULL;
+	void *memset_result                         = NULL;
+	off64_t offset                              = 0;
+	off64_t range_offset                        = 0;
+	size64_t media_size                         = 0;
+	size_t basename_size                        = 0;
+	ssize_t read_count                          = 0;
+	uint32_t sector_index                       = 0;
+	int range_index                             = 0;
+	int result                                  = 0;
+
+#if defined( HAVE_ODRAW_TEST_MEMORY )
+	int test_number                             = 0;
+#endif
+
+	/* File 0: 9 sectors of 2048 bytes (tracks/run-out/unspecified/lead-out)
+	 * File 1: 8 sectors of 2352 bytes (MODE1/2352 tracks + run-out + unspecified + lead-out)
+	 */
+	file0_data = (uint8_t *) memory_allocate(
+	                          sizeof( uint8_t ) * 9 * 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "file0_data",
+	 file0_data );
+
+	memset_result = memory_set(
+	                 file0_data,
+	                 0x41,
+	                 9 * 2048 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	file1_data = (uint8_t *) memory_allocate(
+	                          sizeof( uint8_t ) * 8 * 2352 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "file1_data",
+	 file1_data );
+
+	memset_result = memory_set(
+	                 file1_data,
+	                 0,
+	                 8 * 2352 );
+
+	ODRAW_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	for( sector_index = 0;
+	     sector_index < 8;
+	     sector_index++ )
+	{
+		file1_data[ ( sector_index * 2352 ) + 0 ]  = 0x00;
+		file1_data[ ( sector_index * 2352 ) + 1 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 2 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 3 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 4 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 5 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 6 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 7 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 8 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 9 ]  = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 10 ] = 0xff;
+		file1_data[ ( sector_index * 2352 ) + 11 ] = 0x00;
+		file1_data[ ( sector_index * 2352 ) + 15 ] = 0x01;
+
+		memset_result = memory_set(
+		                 &( file1_data[ ( sector_index * 2352 ) + 16 ] ),
+		                 (int) ( 0x50 + sector_index ),
+		                 2048 );
+
+		ODRAW_TEST_ASSERT_IS_NOT_NULL(
+		 "memset_result",
+		 memset_result );
+	}
+	result = libodraw_handle_initialize(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_handle = (libodraw_internal_handle_t *) handle;
+
+	/* Test basename getters when basename is NULL (returns 0)
+	 */
+	result = libodraw_internal_handle_get_basename_size(
+	          internal_handle,
+	          &basename_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libodraw_internal_handle_get_basename(
+	          internal_handle,
+	          narrow_basename,
+	          64,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = libodraw_internal_handle_get_basename_size_wide(
+	          internal_handle,
+	          &basename_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libodraw_internal_handle_get_basename_wide(
+	          internal_handle,
+	          wide_basename,
+	          64,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test wide basename conversion with non-zero codepage
+	 */
+	libclocale_codepage = LIBCLOCALE_CODEPAGE_WINDOWS_1252;
+
+	result = libodraw_internal_handle_set_basename_wide(
+	          internal_handle,
+	          L"dir/base",
+	          8,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_internal_handle_get_basename_size_wide(
+	          internal_handle,
+	          &basename_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_internal_handle_get_basename_wide(
+	          internal_handle,
+	          wide_basename,
+	          64,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libclocale_codepage = 0;
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Test append_data_file / append_data_file_wide with unsupported type
+	 */
+	result = libodraw_handle_append_data_file(
+	          handle,
+	          "bad.bin",
+	          7,
+	          (uint8_t) 0xff,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = libodraw_handle_append_data_file_wide(
+	          handle,
+	          L"bad.bin",
+	          7,
+	          (uint8_t) 0xff,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Test error cases on open / open_wide (write access, missing file, already open)
+	 */
+	result = libodraw_handle_open(
+	          handle,
+	          "nonexistent_odraw_test.cue",
+	          LIBODRAW_OPEN_WRITE,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open(
+	          handle,
+	          "nonexistent_odraw_test.cue",
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open(
+	          handle,
+	          "dir/nonexistent_odraw_test.cue",
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = libodraw_handle_open_wide(
+	          handle,
+	          L"nonexistent_odraw_test.cue",
+	          LIBODRAW_OPEN_WRITE,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_wide(
+	          handle,
+	          L"nonexistent_odraw_test.cue",
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_open_wide(
+	          handle,
+	          L"dir/nonexistent_odraw_test.cue",
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Test open_read with invalid CUE and with abort set
+	 */
+	result = odraw_test_open_file_io_handle(
+	          &toc_file_io_handle,
+	          (uint8_t *) "FILE \"\" BINARY\n",
+	          15,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          toc_file_io_handle,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = odraw_test_close_file_io_handle(
+	          &toc_file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test open_file_io_handle when abort was signaled
+	 */
+	result = libodraw_handle_signal_abort(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Open dummy TOC handle via memory range
+	 */
+	result = odraw_test_open_file_io_handle(
+	          &toc_file_io_handle,
+	          (uint8_t *) "FILE \"f0.bin\" BINARY\nTRACK 01 MODE1/2048\nINDEX 01 00:00:00\n",
+	          59,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          toc_file_io_handle,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test open / open_wide when handle is already open
+	 */
+	result = libodraw_handle_open(
+	          handle,
+	          "already_open.cue",
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = libodraw_handle_open_wide(
+	          handle,
+	          L"already_open.cue",
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	/* Test open_data_files with path separator in data file name (triggers missing file path)
+	 */
+	result = libodraw_handle_append_data_file(
+	          handle,
+	          "sub/nonexistent.bin",
+	          19,
+	          LIBODRAW_FILE_TYPE_BINARY_LITTLE_ENDIAN,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_open_data_files(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test open_data_file_io_handle access flag errors
+	 */
+	internal_handle->access_flags = 0;
+
+	result = libodraw_handle_open_data_file_io_handle(
+	          internal_handle,
+	          0,
+	          toc_file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_handle->access_flags = LIBODRAW_ACCESS_FLAG_WRITE;
+
+	result = libodraw_handle_open_data_file_io_handle(
+	          internal_handle,
+	          0,
+	          toc_file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_handle->access_flags = LIBODRAW_ACCESS_FLAG_READ;
+
+	/* Close and re-populate with synthetic multi-range layout
+	 */
+	result = libodraw_handle_close(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = odraw_test_close_file_io_handle(
+	          &toc_file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Re-open minimal CUE so toc_file_io_handle is active, then add ranges
+	 */
+	result = odraw_test_open_file_io_handle(
+	          &toc_file_io_handle,
+	          (uint8_t *) "CD_ROM\n",
+	          7,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_open_file_io_handle(
+	          handle,
+	          toc_file_io_handle,
+	          LIBODRAW_OPEN_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Append 2 data files, 1 session (0 sectors -> computed by set_media_values),
+	 * 4 tracks, 2 run-outs, 2 lead-outs, with unspecified gaps:
+	 *  Sectors  0..2 : Track 0 (MODE1/2048, file 0, file_start=0)
+	 *  Sectors  2..4 : Run-out 0 (immediately follows Track 0, file 0)
+	 *  Sectors  4..5 : Unspecified gap 0 (file 0)
+	 *  Sectors  5..7 : Track 1 (MODE1/2048, file 0, file_start=5)
+	 *  Sectors  7..9 : Lead-out 0 (immediately follows Track 1, file 0)
+	 *  Sectors  9..11: Track 2 (MODE1/2352, file 1, file_start=0)
+	 *  Sectors 11..12: Run-out 1 (immediately follows Track 2, file 1)
+	 *  Sectors 12..13: Unspecified gap 1 (file 1)
+	 *  Sectors 13..15: Track 3 (MODE1/2352, file 1, file_start=4, number=0 -> computed)
+	 *  Sectors 15..16: Lead-out 1 (immediately follows Track 3, file 1)
+	 */
+	result = libodraw_handle_append_data_file(
+	          handle,
+	          "f0.bin",
+	          6,
+	          LIBODRAW_FILE_TYPE_BINARY_LITTLE_ENDIAN,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_data_file(
+	          handle,
+	          "f1.bin",
+	          6,
+	          LIBODRAW_FILE_TYPE_BINARY_LITTLE_ENDIAN,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_session(
+	          handle,
+	          0,
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_track(
+	          handle,
+	          0,
+	          2,
+	          LIBODRAW_TRACK_TYPE_MODE1_2048,
+	          0,
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = odraw_test_handle_append_run_out(
+	          internal_handle,
+	          2,
+	          2,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_track(
+	          handle,
+	          5,
+	          2,
+	          LIBODRAW_TRACK_TYPE_MODE1_2048,
+	          0,
+	          5,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_lead_out(
+	          handle,
+	          7,
+	          2,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_track(
+	          handle,
+	          9,
+	          2,
+	          LIBODRAW_TRACK_TYPE_MODE1_2352,
+	          1,
+	          0,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = odraw_test_handle_append_run_out(
+	          internal_handle,
+	          11,
+	          1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_track(
+	          handle,
+	          13,
+	          0,
+	          LIBODRAW_TRACK_TYPE_MODE1_2352,
+	          1,
+	          4,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Build file IO pool with both memory ranges (unopened so pool manages open state)
+	 */
+	result = libbfio_pool_initialize(
+	          &file_io_pool,
+	          2,
+	          2,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_initialize(
+	          &data_file0_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          data_file0_io_handle,
+	          file0_data,
+	          9 * 2048,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_initialize(
+	          &data_file1_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          data_file1_io_handle,
+	          file1_data,
+	          8 * 2352,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_pool_set_handle(
+	          file_io_pool,
+	          0,
+	          data_file0_io_handle,
+	          LIBBFIO_ACCESS_FLAG_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	data_file0_io_handle = NULL;
+
+	result = libbfio_pool_set_handle(
+	          file_io_pool,
+	          1,
+	          data_file1_io_handle,
+	          LIBBFIO_ACCESS_FLAG_READ,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	data_file1_io_handle = NULL;
+
+	result = libodraw_handle_open_data_files_file_io_pool(
+	          handle,
+	          file_io_pool,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test set_maximum_number_of_open_handles with active pool
+	 */
+	result = libodraw_handle_set_maximum_number_of_open_handles(
+	          handle,
+	          4,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Refine track 3 to end at sector 15, add lead-out 1 (15..16)
+	 * and trailing track 4 (16..17), and set media_size to 17 * 2048
+	 */
+	result = libcdata_array_get_entry_by_index(
+	          internal_handle->tracks_array,
+	          3,
+	          (intptr_t **) &track_value,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_track_value_set(
+	          track_value,
+	          13,
+	          2,
+	          LIBODRAW_TRACK_TYPE_MODE1_2352,
+	          1,
+	          4,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_lead_out(
+	          handle,
+	          15,
+	          1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_append_track(
+	          handle,
+	          16,
+	          1,
+	          LIBODRAW_TRACK_TYPE_MODE1_2352,
+	          1,
+	          7,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_handle->number_of_sectors = 17;
+	internal_handle->media_size        = 17 * 2048;
+
+	result = libodraw_handle_get_media_size(
+	          handle,
+	          &media_size,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ODRAW_TEST_ASSERT_EQUAL_UINT64(
+	 "media_size",
+	 media_size,
+	 (size64_t) 17 * 2048 );
+
+	/* Read sequentially through ALL 17 sectors in 1024-byte chunks:
+	 * exercises 2048-byte and 2352-byte tracks, run-outs, lead-outs, and unspecified gaps
+	 */
+	offset = 0;
+
+	while( (size64_t) offset < media_size )
+	{
+		read_count = libodraw_handle_read_buffer(
+		              handle,
+		              read_buffer,
+		              1024,
+		              &error );
+
+		ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 1024 );
+
+		ODRAW_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		offset += read_count;
+	}
+	/* Read at EOF returns 0
+	 */
+	read_count = libodraw_handle_read_buffer(
+	              handle,
+	              read_buffer,
+	              1024,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	/* Test seek_offset into every region (track, run-out, lead-out, unspecified)
+	 */
+	for( sector_index = 0;
+	     sector_index < 17;
+	     sector_index++ )
+	{
+		offset = libodraw_handle_seek_offset(
+		          handle,
+		          (off64_t) sector_index * 2048 + 16,
+		          SEEK_SET,
+		          &error );
+
+		ODRAW_TEST_ASSERT_EQUAL_INT64(
+		 "offset",
+		 offset,
+		 (off64_t) sector_index * 2048 + 16 );
+
+		read_count = libodraw_handle_read_buffer(
+		              handle,
+		              read_buffer,
+		              64,
+		              &error );
+
+		ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) 64 );
+	}
+	/* Test get_run_out_at_offset / get_lead_out_at_offset / get_track_at_offset hits & misses
+	 */
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          2 * 2048 + 10,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          7 * 2048 + 10,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          4 * 2048,
+	          &range_index,
+	          &track_value,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test seek_offset error paths and SEEK_CUR / SEEK_END
+	 */
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          -1,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          -1000000,
+	          SEEK_CUR,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          -1000000,
+	          SEEK_END,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          0,
+	          -1,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported track type in read_buffer_from_track (CDG with 2352 bps)
+	 */
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          9 * 2048,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 9 * 2048 );
+
+	result = libcdata_array_get_entry_by_index(
+	          internal_handle->tracks_array,
+	          2,
+	          (intptr_t **) &track_value,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	track_value->type = LIBODRAW_TRACK_TYPE_CDG;
+
+	read_count = libodraw_handle_read_buffer_from_track(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	track_value->type = LIBODRAW_TRACK_TYPE_MODE1_2352;
+
+	/* Test zero-fill branch in run-out, lead-out, and unspecified when data file is shorter
+	 * (temporarily increase data_file_start_sector beyond file1's 8 sectors)
+	 */
+	track_value->data_file_start_sector = 100;
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          11 * 2048,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 11 * 2048 );
+
+	read_count = libodraw_handle_read_buffer_from_run_out(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 64 );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          12 * 2048,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 12 * 2048 );
+
+	read_count = libodraw_handle_read_buffer_from_unspecified_sector(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 64 );
+
+	track_value->data_file_start_sector = 0;
+
+	result = libcdata_array_get_entry_by_index(
+	          internal_handle->tracks_array,
+	          3,
+	          (intptr_t **) &track_value,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	track_value->data_file_start_sector = 100;
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          15 * 2048,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 15 * 2048 );
+
+	read_count = libodraw_handle_read_buffer_from_lead_out(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 64 );
+
+	track_value->data_file_start_sector = 4;
+
+	/* Test error cases on read_buffer and set_media_values
+	 */
+	read_count = libodraw_handle_read_buffer(
+	              handle,
+	              read_buffer,
+	              (size_t) SSIZE_MAX + 1,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_handle->current_offset = -1;
+
+	read_count = libodraw_handle_read_buffer(
+	              handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_handle->current_offset = 0;
+
+	/* Test error paths with missing io_handle and bytes_per_sector == 0
+	 */
+	saved_io_handle            = internal_handle->io_handle;
+	internal_handle->io_handle = NULL;
+
+	read_count = libodraw_handle_read_buffer(
+	              handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_set_media_values(
+	          internal_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_bytes_per_sector(
+	          handle,
+	          &sector_index,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_set_bytes_per_sector(
+	          handle,
+	          2048,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_ascii_codepage(
+	          handle,
+	          &range_index,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_set_ascii_codepage(
+	          handle,
+	          LIBODRAW_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_run_out(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_lead_out(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_unspecified_sector(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_track(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &track_value,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_handle->io_handle                   = saved_io_handle;
+	internal_handle->io_handle->bytes_per_sector = 0;
+
+	read_count = libodraw_handle_read_buffer(
+	              handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libodraw_handle_seek_offset(
+	          handle,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_set_media_values(
+	          internal_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_run_out_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_lead_out_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &sector_range,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libodraw_handle_get_track_at_offset(
+	          internal_handle,
+	          0,
+	          &range_index,
+	          &track_value,
+	          &range_offset,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_run_out(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_lead_out(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_unspecified_sector(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libodraw_handle_read_buffer_from_track(
+	              internal_handle,
+	              read_buffer,
+	              64,
+	              &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_handle->io_handle->bytes_per_sector = 2048;
+
+#if defined( HAVE_ODRAW_TEST_MEMORY )
+
+	/* Test malloc failures in append_data_file / append_session / append_lead_out / append_track
+	 */
+	for( test_number = 0;
+	     test_number < 2;
+	     test_number++ )
+	{
+		odraw_test_malloc_attempts_before_fail = test_number;
+
+		result = libodraw_handle_append_data_file(
+		          handle,
+		          "fail.bin",
+		          8,
+		          LIBODRAW_FILE_TYPE_BINARY_LITTLE_ENDIAN,
+		          &error );
+
+		if( odraw_test_malloc_attempts_before_fail != -1 )
+		{
+			odraw_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+		odraw_test_malloc_attempts_before_fail = test_number;
+
+		result = libodraw_handle_append_data_file_wide(
+		          handle,
+		          L"fail.bin",
+		          8,
+		          LIBODRAW_FILE_TYPE_BINARY_LITTLE_ENDIAN,
+		          &error );
+
+		if( odraw_test_malloc_attempts_before_fail != -1 )
+		{
+			odraw_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+		odraw_test_malloc_attempts_before_fail = test_number;
+
+		result = libodraw_handle_append_session(
+		          handle,
+		          20,
+		          1,
+		          &error );
+
+		if( odraw_test_malloc_attempts_before_fail != -1 )
+		{
+			odraw_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+		odraw_test_malloc_attempts_before_fail = test_number;
+
+		result = libodraw_handle_append_lead_out(
+		          handle,
+		          20,
+		          1,
+		          &error );
+
+		if( odraw_test_malloc_attempts_before_fail != -1 )
+		{
+			odraw_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+		odraw_test_malloc_attempts_before_fail = test_number;
+
+		result = libodraw_handle_append_track(
+		          handle,
+		          20,
+		          1,
+		          LIBODRAW_TRACK_TYPE_MODE1_2048,
+		          0,
+		          0,
+		          &error );
+
+		if( odraw_test_malloc_attempts_before_fail != -1 )
+		{
+			odraw_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test malloc failures during 2352-byte sector reads in run-out, lead-out, unspecified, track
+	 */
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		if( test_number == 0 )
+		{
+			offset = 9 * 2048;
+		}
+		else if( test_number == 1 )
+		{
+			offset = 11 * 2048;
+		}
+		else if( test_number == 2 )
+		{
+			offset = 12 * 2048;
+		}
+		else
+		{
+			offset = 15 * 2048;
+		}
+		offset = libodraw_handle_seek_offset(
+		          handle,
+		          offset,
+		          SEEK_SET,
+		          &error );
+
+		ODRAW_TEST_ASSERT_NOT_EQUAL_INT64(
+		 "offset",
+		 offset,
+		 (int64_t) -1 );
+
+		odraw_test_malloc_attempts_before_fail = 0;
+
+		read_count = libodraw_handle_read_buffer(
+		              handle,
+		              read_buffer,
+		              64,
+		              &error );
+
+		if( odraw_test_malloc_attempts_before_fail != -1 )
+		{
+			odraw_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			ODRAW_TEST_ASSERT_EQUAL_SSIZE(
+			 "read_count",
+			 read_count,
+			 (ssize_t) -1 );
+
+			ODRAW_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_ODRAW_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libodraw_handle_close(
+	          handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libodraw_handle_free(
+	          &handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_pool_free(
+	          &file_io_pool,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = odraw_test_close_file_io_handle(
+	          &toc_file_io_handle,
+	          &error );
+
+	ODRAW_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 file1_data );
+
+	memory_free(
+	 file0_data );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( handle != NULL )
+	{
+		libodraw_handle_free(
+		 &handle,
+		 NULL );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( data_file1_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &data_file1_io_handle,
+		 NULL );
+	}
+	if( data_file0_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &data_file0_io_handle,
+		 NULL );
+	}
+	if( toc_file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &toc_file_io_handle,
+		 NULL );
+	}
+	if( file1_data != NULL )
+	{
+		memory_free(
+		 file1_data );
+	}
+	if( file0_data != NULL )
+	{
+		memory_free(
+		 file0_data );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -8111,6 +9998,14 @@ int main(
 	ODRAW_TEST_RUN(
 	 "libodraw_handle_set_maximum_number_of_open_handles",
 	 odraw_test_handle_set_maximum_number_of_open_handles );
+
+#if defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT )
+
+	ODRAW_TEST_RUN(
+	 "libodraw_handle_read_synthetic_ranges",
+	 odraw_test_handle_read_synthetic_ranges );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBODRAW_DLL_IMPORT ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 	if( source != NULL )
